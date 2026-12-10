@@ -1,14 +1,12 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-import node from "@astrojs/node";
+import vercel from "@astrojs/vercel";
 import react from "@astrojs/react";
 
 export default defineConfig({
   output: "static",
-  adapter: node({
-    mode: "standalone",
-  }),
+  adapter: vercel(),
   vite: {
     plugins: [tailwindcss()],
     resolve: {
@@ -17,6 +15,5 @@ export default defineConfig({
       },
     },
   },
-
   integrations: [react()],
 });
