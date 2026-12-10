@@ -3,15 +3,19 @@ import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
   title: string;
-  description?: string;
-  bodyClass?: string;
+  description?: string | undefined;
+  bodyClass?: string | undefined;
 }
 
 const { title, description, bodyClass } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} bodyClass={bodyClass}>
-  <article class="py-12">
+<BaseLayout
+  title={`${title} | Ardhian Calwa Nugraha`}
+  description={description}
+  bodyClass={bodyClass}
+>
+  <article class="project-detail">
     <slot />
   </article>
 </BaseLayout>

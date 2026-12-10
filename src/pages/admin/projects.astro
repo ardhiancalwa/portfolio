@@ -1,0 +1,523 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { projects as localProjects } from "@/data/projects";
+import { getResource } from "@/lib/db";
+
+export const prerender = false;
+
+const projects = await getResource("projects", localProjects);
+---
+
+<AdminLayout title="Projects Management" activeSection="projects">
+  <div class="space-y-6">
+    <!-- Action Bar -->
+    <div class="border-b border-[var(--border)] pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold font-mono tracking-tight text-[var(--heading)]">
+          // PROJECTS_REPOSITORY
+        </h1>
+        <p class="text-[0.8rem] text-[var(--muted)] mt-1">
+          Daftar proyek dan studi kasus. Ubah status aktif/nonaktif, tandai featured, atau perbarui konten teknis.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          id="btn-add-project"
+          class="px-3.5 py-2 bg-transparent text-[var(--heading)] font-mono text-[0.78rem] font-bold border border-[var(--border-strong)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer inline-flex items-center gap-1.5"
+        >
+          <span>[+ NEW_PROJECT]</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Projects Table & Editor Component -->
+    <div id="projects-manager-app">
+      <!-- Data Table -->
+      <div class="border border-[var(--border)] bg-[var(--surface)] overflow-x-auto">
+        <table class="w-full text-left border-collapse text-[0.8rem] font-mono">
+          <thead>
+            <tr class="border-b border-[var(--border)] bg-[var(--page)] text-[var(--muted)] text-[0.72rem] uppercase tracking-wider">
+              <th class="p-3 w-12 text-center">#</th>
+              <th class="p-3">Title & Slug</th>
+              <th class="p-3 w-28 text-center">Status</th>
+              <th class="p-3 w-24 text-center">Featured</th>
+              <th class="p-3">Role</th>
+              <th class="p-3 w-20">Year</th>
+              <th class="p-3">Tech Stack</th>
+              <th class="p-3 w-56 text-right whitespace-nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="projects-tbody" class="divide-y divide-[var(--border)]">
+            <!-- Rendered by client script -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Edit/Create Project Drawer Modal (Anti-AI Slop: Zero roundings, sharp utilitarian panel) -->
+    <div
+      id="project-editor-modal"
+      class="fixed inset-0 z-50 bg-black/60 flex justify-end transition-opacity opacity-0 pointer-events-none"
+    >
+      <div
+        id="modal-panel"
+        class="w-full max-w-2xl bg-[var(--page)] border-l border-[var(--border-strong)] h-full overflow-y-auto p-6 flex flex-col justify-between transform translate-x-full transition-transform duration-200"
+      >
+        <div>
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-4 mb-6">
+            <div>
+              <span class="text-[0.7rem] font-mono text-[var(--muted)] uppercase tracking-wider">// RECORD_EDITOR</span>
+              <h2 id="modal-title" class="text-lg font-bold font-mono text-[var(--heading)] mt-0.5">EDIT PROJECT</h2>
+            </div>
+            <button
+              id="btn-close-modal"
+              class="px-2.5 py-1 font-mono text-[0.75rem] font-bold bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer"
+            >
+              [ESC / CLOSE]
+            </button>
+          </div>
+
+          <form id="project-form" class="space-y-4 font-mono text-[0.8rem]">
+            <input type="hidden" id="form-edit-index" value="-1" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Title *</label>
+                <input
+                  type="text"
+                  id="form-title"
+                  required
+                  class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+                />
+              </div>
+              <div>
+                <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Slug (URL identifier) *</label>
+                <input
+                  type="text"
+                  id="form-slug"
+                  required
+                  class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Role</label>
+                <input
+                  type="text"
+                  id="form-role"
+                  placeholder="Backend Developer"
+                  class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+                />
+              </div>
+              <div>
+                <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Year</label>
+                <input
+                  type="number"
+                  id="form-year"
+                  class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+                />
+              </div>
+            </div>
+
+            <!-- Toggles: Enabled & Featured -->
+            <div class="p-3 bg-[var(--surface)] border border-[var(--border)] flex flex-wrap items-center gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  id="form-enabled"
+                  class="w-4 h-4 rounded-none accent-[var(--heading)] cursor-pointer"
+                />
+                <span class="text-[0.75rem] text-[var(--heading)] font-semibold">STATUS: ACTIVE (Tampilkan di Portfolio)</span>
+              </label>
+
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  id="form-featured"
+                  class="w-4 h-4 rounded-none accent-[var(--heading)] cursor-pointer"
+                />
+                <span class="text-[0.75rem] text-[var(--heading)] font-semibold">FEATURED (Tampilkan di Beranda)</span>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Description (Short)</label>
+              <textarea
+                id="form-description"
+                rows="2"
+                class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Overview / Case Study</label>
+              <textarea
+                id="form-overview"
+                rows="3"
+                class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Tech Stack (Comma-separated)</label>
+              <input
+                type="text"
+                id="form-techStack"
+                placeholder="TypeScript, NestJS, PostgreSQL, Python"
+                class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Demo URL</label>
+                <input
+                  type="url"
+                  id="form-demoUrl"
+                  placeholder="https://..."
+                  class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+                />
+              </div>
+              <div>
+                <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Source Code URL</label>
+                <input
+                  type="url"
+                  id="form-sourceCodeUrl"
+                  placeholder="https://github.com/..."
+                  class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Cover Image URL</label>
+              <input
+                type="url"
+                id="form-image"
+                placeholder="https://res.cloudinary.com/..."
+                class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+              />
+            </div>
+          </form>
+        </div>
+
+        <div class="pt-6 mt-6 border-t border-[var(--border)] flex items-center justify-between">
+          <button
+            type="button"
+            id="btn-cancel-modal"
+            class="px-4 py-2 bg-transparent border border-[var(--border-strong)] font-mono text-[0.78rem] font-bold text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer"
+          >
+            [CANCEL]
+          </button>
+          <button
+            type="button"
+            id="btn-save-project"
+            class="px-5 py-2 bg-transparent text-[var(--heading)] font-mono text-[0.78rem] font-bold border border-[var(--border-strong)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer"
+          >
+            [COMMIT CHANGES]
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Raw initial projects embedded safely for client interactivity -->
+  <script is:inline id="raw-projects-data" type="application/json" set:html={JSON.stringify(projects)} />
+
+  <script>
+    // Client-side table & CRUD interaction
+    interface ProjectItem {
+      slug: string;
+      title: string;
+      description?: string;
+      overview?: string;
+      role?: string;
+      year?: number;
+      featured?: boolean;
+      enabled?: boolean;
+      techStack?: string[];
+      demoUrl?: string | null;
+      sourceCodeUrl?: string | null;
+      caseStudyUrl?: string;
+      image?: string;
+      [key: string]: unknown;
+    }
+
+    let projectsState: ProjectItem[] = [];
+    const rawDataEl = document.getElementById("raw-projects-data");
+    if (rawDataEl && rawDataEl.textContent) {
+      try {
+        projectsState = JSON.parse(rawDataEl.textContent);
+      } catch (e) {
+        console.error("Failed to parse initial projects", e);
+      }
+    }
+
+    const tbody = document.getElementById("projects-tbody");
+    const modal = document.getElementById("project-editor-modal");
+    const modalPanel = document.getElementById("modal-panel");
+    const modalTitle = document.getElementById("modal-title");
+    const btnAdd = document.getElementById("btn-add-project");
+    const btnClose = document.getElementById("btn-close-modal");
+    const btnCancel = document.getElementById("btn-cancel-modal");
+    const btnSave = document.getElementById("btn-save-project");
+
+    function renderTable() {
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      if (projectsState.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="p-6 text-center text-[var(--muted)]">
+              Tidak ada proyek tersimpan. Klik [+ NEW_PROJECT] untuk menambahkan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      projectsState.forEach((project, index) => {
+        const tr = document.createElement("tr");
+        tr.className = `hover:bg-[var(--page)] transition-colors ${project.enabled === false ? "opacity-60 bg-[var(--page)]" : ""}`;
+
+        const isEnabled = project.enabled !== false;
+        const statusBadge = isEnabled
+          ? `<span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 px-2 py-0.5 text-[0.68rem] border border-emerald-300 dark:border-emerald-800 font-bold">[ACTIVE]</span>`
+          : `<span class="bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 px-2 py-0.5 text-[0.68rem] border border-zinc-300 dark:border-zinc-700 font-bold">[OFF]</span>`;
+
+        const featuredBadge = project.featured
+          ? `<span class="bg-[var(--heading)] text-[var(--page)] px-2 py-0.5 text-[0.68rem] font-bold">[YES]</span>`
+          : `<span class="text-[var(--faint)] text-[0.68rem]">[NO]</span>`;
+
+        const techStackList = Array.isArray(project.techStack)
+          ? project.techStack.slice(0, 3).map((t) => `[${t}]`).join(" ")
+          : "";
+
+        tr.innerHTML = `
+          <td class="p-3 text-center text-[var(--muted)]">${String(index + 1).padStart(2, "0")}</td>
+          <td class="p-3">
+            <div class="font-bold text-[var(--heading)]">${project.title || "Untitled"}</div>
+            <div class="text-[0.72rem] text-[var(--muted)]">/${project.slug || ""}</div>
+          </td>
+          <td class="p-3 text-center whitespace-nowrap">${statusBadge}</td>
+          <td class="p-3 text-center whitespace-nowrap">${featuredBadge}</td>
+          <td class="p-3 text-[var(--muted)]">${project.role || "-"}</td>
+          <td class="p-3 text-[var(--muted)] text-center">${project.year || "-"}</td>
+          <td class="p-3 text-[0.72rem] text-[var(--muted)] max-w-xs truncate">${techStackList}</td>
+          <td class="p-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button
+                data-toggle="${index}"
+                class="px-2 py-1 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer text-[0.72rem] font-semibold"
+                title="Aktifkan atau Nonaktifkan dari Portfolio"
+              >
+                ${isEnabled ? "[DISABLE]" : "[ENABLE]"}
+              </button>
+              <button
+                data-edit="${index}"
+                class="px-2.5 py-1 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer text-[0.72rem] font-semibold"
+              >
+                [EDIT]
+              </button>
+              <button
+                data-delete="${index}"
+                class="px-2.5 py-1 border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all cursor-pointer text-[0.72rem] font-semibold"
+              >
+                [DEL]
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Attach row event listeners
+      tbody.querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.toggle);
+          if (projectsState[idx]) {
+            const current = projectsState[idx].enabled !== false;
+            projectsState[idx].enabled = !current;
+            renderTable();
+            await persistData();
+          }
+        });
+      });
+
+      tbody.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.edit);
+          openModal(idx);
+        });
+      });
+
+      tbody.querySelectorAll("[data-delete]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.delete);
+          const item = projectsState[idx];
+          const confirmed = await window.showAdminConfirm?.(
+            `Hapus proyek "${item?.title || "ini"}"?\nTindakan ini akan menghapus data proyek dari repository lokal.`,
+            "// CONFIRM_DELETION",
+            "[DELETE PROJECT]",
+            true,
+          );
+          if (!confirmed) return;
+
+          projectsState.splice(idx, 1);
+          renderTable();
+          await persistData();
+        });
+      });
+    }
+
+    function openModal(index = -1) {
+      if (!modal || !modalPanel) return;
+
+      const editIndexEl = document.getElementById("form-edit-index") as HTMLInputElement;
+      const titleEl = document.getElementById("form-title") as HTMLInputElement;
+      const slugEl = document.getElementById("form-slug") as HTMLInputElement;
+      const roleEl = document.getElementById("form-role") as HTMLInputElement;
+      const yearEl = document.getElementById("form-year") as HTMLInputElement;
+      const enabledEl = document.getElementById("form-enabled") as HTMLInputElement;
+      const featuredEl = document.getElementById("form-featured") as HTMLInputElement;
+      const descEl = document.getElementById("form-description") as HTMLTextAreaElement;
+      const overviewEl = document.getElementById("form-overview") as HTMLTextAreaElement;
+      const techEl = document.getElementById("form-techStack") as HTMLInputElement;
+      const demoEl = document.getElementById("form-demoUrl") as HTMLInputElement;
+      const srcEl = document.getElementById("form-sourceCodeUrl") as HTMLInputElement;
+      const imgEl = document.getElementById("form-image") as HTMLInputElement;
+
+      editIndexEl.value = String(index);
+
+      if (index >= 0 && projectsState[index]) {
+        const p = projectsState[index];
+        if (modalTitle) modalTitle.textContent = `EDIT PROJECT // ${p.title}`;
+        titleEl.value = p.title || "";
+        slugEl.value = p.slug || "";
+        roleEl.value = p.role || "";
+        yearEl.value = p.year ? String(p.year) : "";
+        enabledEl.checked = p.enabled !== false;
+        featuredEl.checked = Boolean(p.featured);
+        descEl.value = p.description || "";
+        overviewEl.value = p.overview || "";
+        techEl.value = Array.isArray(p.techStack) ? p.techStack.join(", ") : "";
+        demoEl.value = p.demoUrl || "";
+        srcEl.value = p.sourceCodeUrl || "";
+        imgEl.value = p.image || "";
+      } else {
+        if (modalTitle) modalTitle.textContent = "CREATE NEW PROJECT";
+        titleEl.value = "";
+        slugEl.value = "";
+        roleEl.value = "Backend Developer";
+        yearEl.value = String(new Date().getFullYear());
+        enabledEl.checked = true;
+        featuredEl.checked = false;
+        descEl.value = "";
+        overviewEl.value = "";
+        techEl.value = "";
+        demoEl.value = "";
+        srcEl.value = "";
+        imgEl.value = "";
+      }
+
+      modal.classList.remove("opacity-0", "pointer-events-none");
+      modalPanel.classList.remove("translate-x-full");
+    }
+
+    function closeModal() {
+      if (!modal || !modalPanel) return;
+      modalPanel.classList.add("translate-x-full");
+      setTimeout(() => {
+        modal.classList.add("opacity-0", "pointer-events-none");
+      }, 150);
+    }
+
+    async function persistData() {
+      try {
+        const res = await fetch("/api/admin/data/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(projectsState),
+        });
+
+        if (res.ok) {
+          window.showAdminToast?.("Perubahan data proyek berhasil disimpan ke disk.");
+        } else {
+          window.showAdminToast?.("Gagal menyimpan data ke server.", true);
+        }
+      } catch (err: unknown) {
+        window.showAdminToast?.(err instanceof Error ? err.message : "Error jaringan", true);
+      }
+    }
+
+    // Modal submit
+    if (btnSave) {
+      btnSave.addEventListener("click", async () => {
+        const editIndexEl = document.getElementById("form-edit-index") as HTMLInputElement;
+        const titleEl = document.getElementById("form-title") as HTMLInputElement;
+        const slugEl = document.getElementById("form-slug") as HTMLInputElement;
+        const roleEl = document.getElementById("form-role") as HTMLInputElement;
+        const yearEl = document.getElementById("form-year") as HTMLInputElement;
+        const enabledEl = document.getElementById("form-enabled") as HTMLInputElement;
+        const featuredEl = document.getElementById("form-featured") as HTMLInputElement;
+        const descEl = document.getElementById("form-description") as HTMLTextAreaElement;
+        const overviewEl = document.getElementById("form-overview") as HTMLTextAreaElement;
+        const techEl = document.getElementById("form-techStack") as HTMLInputElement;
+        const demoEl = document.getElementById("form-demoUrl") as HTMLInputElement;
+        const srcEl = document.getElementById("form-sourceCodeUrl") as HTMLInputElement;
+        const imgEl = document.getElementById("form-image") as HTMLInputElement;
+
+        if (!titleEl.value.trim() || !slugEl.value.trim()) {
+          await window.showAdminAlert?.("Judul dan Slug wajib diisi sebelum menyimpan proyek.", "// VALIDATION_ERROR");
+          return;
+        }
+
+        const idx = Number(editIndexEl.value);
+        const existing = idx >= 0 ? projectsState[idx] : {};
+
+        const techArray = techEl.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const updatedProject: ProjectItem = {
+          ...existing,
+          title: titleEl.value.trim(),
+          slug: slugEl.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+          role: roleEl.value.trim(),
+          year: yearEl.value ? Number(yearEl.value) : new Date().getFullYear(),
+          enabled: enabledEl.checked,
+          featured: featuredEl.checked,
+          description: descEl.value.trim(),
+          overview: overviewEl.value.trim(),
+          techStack: techArray,
+          demoUrl: demoEl.value.trim() || null,
+          sourceCodeUrl: srcEl.value.trim() || null,
+          caseStudyUrl: `/projects/${slugEl.value.trim()}`,
+          image: imgEl.value.trim() || existing.image,
+        };
+
+        if (idx >= 0) {
+          projectsState[idx] = updatedProject;
+        } else {
+          projectsState.unshift(updatedProject);
+        }
+
+        closeModal();
+        renderTable();
+        await persistData();
+      });
+    }
+
+    if (btnAdd) btnAdd.addEventListener("click", () => openModal(-1));
+    if (btnClose) btnClose.addEventListener("click", closeModal);
+    if (btnCancel) btnCancel.addEventListener("click", closeModal);
+
+    // Initial table render
+    renderTable();
+  </script>
+</AdminLayout>

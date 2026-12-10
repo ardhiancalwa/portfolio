@@ -19,61 +19,44 @@ statusIcon: "/icons/project-status/academic.svg"
 
 ## Overview
 
-An academic full-stack marketplace project built to support student buying and selling activities through a Laravel backend, Next.js frontend, Midtrans payment gateway, and Firebase real-time chat.
+I led the team and built Jualin as a student marketplace using Laravel and PostgreSQL on the backend, Next.js on the frontend, Midtrans for payments, and Firebase for real-time chat.
 
-![Jualin overview](https://res.cloudinary.com/dqj2k0khn/image/upload/v1778520236/Screenshot_2026-04-10_185602_rzplhk.png?w=1400&auto=format&fit=crop&q=60)
-
-## Objective
-
-Build a functional student marketplace platform that enables users to browse products, manage transactions, communicate in real time, and complete payments through an integrated full-stack system.
+![Jualin overview](https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520236/Screenshot_2026-04-10_185602_rzplhk.png)
 
 ## Problem
 
 <div class="project-split">
   <div class="project-split-content">
-    <p>As both Project Manager and Fullstack Developer, I had to balance technical implementation with team coordination. Several team members needed support when they were confused about their tasks or when they encountered errors, so the project required consistent monitoring, communication, and daily progress tracking.</p>
+    <p>While writing both backend and frontend code, several teammates got blocked by unclear task boundaries and integration errors across the stack.</p>
   </div>
   <div class="project-split-media">
-    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/v1778520414/WhatsApp_Image_2026-05-12_at_12.26.24_AM_kt3bgs.jpg?w=1400&auto=format&fit=crop&q=60" alt="Jualin problem context" />
+    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520414/WhatsApp_Image_2026-05-12_at_12.26.24_AM_kt3bgs.jpg" alt="Jualin problem context" />
   </div>
 </div>
 
-## Process
+## Key Decisions
 
 <div class="project-split">
   <div class="project-split-content">
-    <p>Led the team as Project Manager while also contributing as a Fullstack Developer across backend and frontend tasks.</p>
-    <p>Defined team roles, divided jobdesks, and maintained daily reports to track progress, blockers, and completed work.</p>
-    <p>Built the backend using Laravel and PostgreSQL to manage users, products, transactions, and marketplace data.</p>
-    <p>Developed the frontend using Next.js to provide a responsive marketplace interface for students.</p>
-    <p>Integrated Midtrans payment gateway to support secure and reliable transaction flow.</p>
-    <p>Implemented Firebase real-time chat to enable communication between buyers and sellers.</p>
-    <p>Supported teammates during debugging, error solving, and feature implementation to keep the project moving consistently.</p>
+    <p>Built core user, product, and transaction APIs in Laravel with PostgreSQL while integrating Midtrans payment callbacks.</p>
+    <p>Added real-time buyer-seller messaging with Firebase and built the client interface in Next.js.</p>
+    <p>Instituted daily progress logs and pair-debugging sessions to resolve blockers early across the team.</p>
   </div>
   <div class="project-split-media">
-    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/v1778520416/WhatsApp_Image_2026-05-12_at_12.26.25_AM_v0rate.jpg?w=1400&auto=format&fit=crop&q=60" alt="Jualin process overview" />
+    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520416/WhatsApp_Image_2026-05-12_at_12.26.25_AM_v0rate.jpg" alt="Jualin key decisions overview" />
   </div>
 </div>
 
-## Solution
+## Impact
 
-Used daily reporting and structured task tracking to ensure every role and jobdesk was handled clearly. This helped the team understand their responsibilities, identify blockers earlier, solve errors collaboratively, and deliver a strong final result that achieved the best grade in class.
-
-## Key Features
-
-- Student marketplace platform for browsing, selling, and purchasing products.
-- Laravel backend with PostgreSQL database for managing users, products, and transactions.
-- Next.js frontend for a responsive and modern marketplace interface.
-- Midtrans payment gateway integration for secure transaction processing.
-- Firebase real-time chat feature for buyer-seller communication.
-- Daily report workflow for task tracking, team coordination, and blocker monitoring.
+- Shipped a working full-stack marketplace with Midtrans checkout and Firebase chat that achieved the best grade in class.
+- Kept feature integration on schedule across all assigned modules through daily progress tracking.
 
 ## Lessons Learned
 
-- Leading a team while contributing technically requires clear communication and strong task prioritization.
-- Daily reports help make progress, blockers, and responsibilities visible to the whole team.
-- Supporting teammates during debugging improves both team performance and shared technical understanding.
-- A structured workflow can turn an academic project into a production-like development experience.
+- Separating Midtrans payment webhooks from Laravel order state updates avoided race conditions during checkout testing.
+- Tracking daily task logs surfaced integration bugs between Next.js and Laravel endpoints before submission deadlines.
+- Fixing blockers together in short debugging sessions kept the entire team shipping on schedule.
 
 ## Tech Stack
 

@@ -1,0 +1,445 @@
+---
+import "@/styles/global.css";
+
+interface Props {
+  title?: string;
+  activeSection?: "overview" | "projects" | "profile" | "skills" | "experience";
+}
+
+export const prerender = false;
+
+const { title = "Dashboard", activeSection = "overview" } = Astro.props;
+
+const navItems = [
+  { id: "overview", label: "00_OVERVIEW", href: "/admin" },
+  { id: "projects", label: "01_PROJECTS", href: "/admin/projects" },
+  { id: "profile", label: "02_PROFILE", href: "/admin/profile" },
+  { id: "skills", label: "03_SKILLS", href: "/admin/skills" },
+  { id: "experience", label: "04_EXPERIENCE", href: "/admin/experience" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Portfolio Console</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      (() => {
+        const savedTheme = localStorage.getItem("portfolio-theme");
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+        const theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : systemTheme;
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-[var(--page)] text-[var(--text)] font-sans antialiased selection:bg-[var(--inverse)] selection:text-[var(--inverse-text)]">
+    <!-- Top System Header -->
+    <header class="border-b border-[var(--border)] bg-[var(--surface)] text-[0.82rem] font-mono sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="bg-[var(--heading)] text-[var(--page)] px-2 py-0.5 font-bold tracking-tight">ARD.CONSOLE</span>
+          <span class="text-[var(--faint)]">/</span>
+          <span class="text-[var(--muted)] uppercase tracking-wider">{title}</span>
+          <span class="inline-flex items-center gap-1.5 ml-2 text-[0.7rem] text-emerald-600 dark:text-emerald-400">
+            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-none inline-block animate-pulse"></span>
+            SYS:ACTIVE
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Theme Mode Switcher -->
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            class="px-2 py-1 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer inline-flex items-center gap-1.5 text-[0.72rem] font-mono font-bold select-none"
+            aria-label="Toggle theme mode"
+            title="Toggle between dark and light mode"
+          >
+            <svg class="theme-moon w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20.1 15.1A8.8 8.8 0 0 1 8.9 3.9 8.8 8.8 0 1 0 20.1 15.1Z"></path>
+            </svg>
+            <svg class="theme-sun w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5"></circle>
+              <path d="M12 2v2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+            </svg>
+            <span id="theme-status-label" class="tracking-wider">DARK</span>
+          </button>
+
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[var(--muted)] hover:text-[var(--heading)] transition-colors hover:underline text-[0.78rem]"
+          >
+            [VIEW_PORTFOLIO ↗]
+          </a>
+          <button
+            id="btn-logout"
+            class="px-2.5 py-1 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer"
+          >
+            [LOGOUT]
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs Bar -->
+    <nav class="border-b border-[var(--border)] bg-[var(--page)] text-[0.8rem] font-mono">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar">
+        {
+          navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                href={item.href}
+                class={`px-4 py-2.5 border-r border-[var(--border)] border-b-2 transition-all whitespace-nowrap ${
+                  isActive
+                    ? "border-b-[var(--inverse)] bg-[var(--surface)] text-[var(--heading)] font-semibold"
+                    : "border-b-transparent text-[var(--muted)] hover:text-[var(--heading)] hover:bg-[var(--surface)]"
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </div>
+    </nav>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <slot />
+    </main>
+
+    <!-- System Footer Bar -->
+    <footer class="border-t border-[var(--border)] py-4 mt-16 text-[0.72rem] font-mono text-[var(--faint)]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+        <div>ARDHIAN CALWA // PORTFOLIO DATA CONTROLLER</div>
+        <div class="flex items-center gap-4">
+          <span>DATA_MODE: LOCAL_JSON</span>
+          <span>SECURITY: ENV_AUTH</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Global Neo-Brutalist Dialog Box (Replaces browser alert, confirm, prompt) -->
+    <div
+      id="admin-dialog-backdrop"
+      class="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 transition-opacity opacity-0 pointer-events-none"
+    >
+      <div
+        id="admin-dialog-box"
+        class="w-full max-w-md bg-[var(--page)] border border-[var(--border-strong)] shadow-2xl p-6 transform scale-95 transition-transform font-mono text-[0.82rem]"
+      >
+        <div class="border-b border-[var(--border)] pb-3 mb-4 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 bg-[var(--heading)] inline-block"></span>
+            <span id="dialog-header-tag" class="text-[0.72rem] text-[var(--muted)] tracking-wider uppercase font-bold">
+              // SYS_PROMPT
+            </span>
+          </div>
+          <span id="dialog-status-badge" class="text-[0.68rem] bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)] text-[var(--muted)]">
+            AWAITING_INPUT
+          </span>
+        </div>
+
+        <div id="dialog-body-message" class="text-[var(--heading)] leading-relaxed mb-5 whitespace-pre-line">
+          Dialog message text
+        </div>
+
+        <div id="dialog-prompt-container" class="mb-5 hidden">
+          <input
+            type="text"
+            id="dialog-prompt-input"
+            class="w-full px-3 py-2 bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.82rem] focus:outline-none focus:border-[var(--focus)]"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border)]">
+          <button
+            type="button"
+            id="dialog-btn-cancel"
+            class="px-4 py-2 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer text-[0.78rem]"
+          >
+            [CANCEL]
+          </button>
+          <button
+            type="button"
+            id="dialog-btn-confirm"
+            class="px-5 py-2 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all font-bold cursor-pointer text-[0.78rem]"
+          >
+            [CONFIRM]
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Toast Notification Container -->
+    <div
+      id="admin-toast"
+      class="fixed bottom-6 right-6 z-50 bg-[var(--page)] text-[var(--heading)] font-mono text-[0.8rem] px-4 py-3 border border-[var(--border-strong)] shadow-2xl transition-all opacity-0 translate-y-4 pointer-events-none flex items-center gap-3"
+    >
+      <span id="toast-badge" class="px-1.5 py-0.5 bg-[var(--heading)] text-[var(--page)] text-[0.7rem] font-bold">
+        SYS:OK
+      </span>
+      <span id="toast-message">Status message</span>
+    </div>
+
+    <script>
+      // Theme Switcher Logic
+      const themeToggleBtn = document.getElementById("btn-theme-toggle");
+      const themeStatusLabel = document.getElementById("theme-status-label");
+
+      const updateAdminThemeUI = () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        if (themeStatusLabel) {
+          themeStatusLabel.textContent = isDark ? "LIGHT" : "DARK";
+        }
+      };
+
+      if (themeToggleBtn) {
+        updateAdminThemeUI();
+        themeToggleBtn.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.contains("dark");
+          const nextTheme = isDark ? "light" : "dark";
+
+          const rect = themeToggleBtn.getBoundingClientRect();
+          const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 48;
+          const y = rect ? rect.top + rect.height / 2 : 32;
+
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+
+          const applyTheme = () => {
+            document.documentElement.classList.toggle("dark", nextTheme === "dark");
+            document.documentElement.dataset.theme = nextTheme;
+            document.documentElement.style.colorScheme = nextTheme;
+            localStorage.setItem("portfolio-theme", nextTheme);
+            updateAdminThemeUI();
+          };
+
+          const docWithTransition = document as Document & {
+            startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+          };
+
+          if (
+            typeof docWithTransition.startViewTransition !== "function" ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) {
+            applyTheme();
+          } else {
+            const transition = docWithTransition.startViewTransition(() => {
+              applyTheme();
+            });
+
+            transition.ready.then(() => {
+              const clipPath = [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ];
+              document.documentElement.animate(
+                {
+                  clipPath: clipPath,
+                },
+                {
+                  duration: 400,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-new(root)",
+                }
+              );
+            });
+          }
+        });
+      }
+
+      const logoutBtn = document.getElementById("btn-logout");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", async () => {
+          try {
+            await fetch("/api/admin/auth/logout", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+            });
+            window.location.href = "/admin/login";
+          } catch (e) {
+            console.error("Logout failed:", e);
+          }
+        });
+      }
+
+      // Universal Toast helper exposed to window
+      window.showAdminToast = (message: string, isError = false) => {
+        const toast = document.getElementById("admin-toast");
+        const msgEl = document.getElementById("toast-message");
+        const badgeEl = document.getElementById("toast-badge");
+        if (!toast || !msgEl || !badgeEl) return;
+
+        msgEl.textContent = message;
+        if (isError) {
+          badgeEl.textContent = "SYS:ERR";
+          badgeEl.className = "px-1.5 py-0.5 bg-red-600 text-white text-[0.7rem] font-bold";
+          toast.style.borderColor = "#ef4444";
+        } else {
+          badgeEl.textContent = "SYS:OK";
+          badgeEl.className = "px-1.5 py-0.5 bg-[var(--heading)] text-[var(--page)] text-[0.7rem] font-bold";
+          toast.style.borderColor = "var(--border-strong)";
+        }
+
+        toast.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
+        toast.classList.add("opacity-100", "translate-y-0");
+
+        setTimeout(() => {
+          toast.classList.remove("opacity-100", "translate-y-0");
+          toast.classList.add("opacity-0", "translate-y-4", "pointer-events-none");
+        }, 3200);
+      };
+
+      // Custom Neo-Brutalist Modal System (Replacing browser alerts, confirms, and prompts)
+      const backdrop = document.getElementById("admin-dialog-backdrop");
+      const dialogBox = document.getElementById("admin-dialog-box");
+      const headerTag = document.getElementById("dialog-header-tag");
+      const statusBadge = document.getElementById("dialog-status-badge");
+      const bodyMsg = document.getElementById("dialog-body-message");
+      const promptContainer = document.getElementById("dialog-prompt-container");
+      const promptInput = document.getElementById("dialog-prompt-input") as HTMLInputElement | null;
+      const btnCancel = document.getElementById("dialog-btn-cancel");
+      const btnConfirm = document.getElementById("dialog-btn-confirm");
+
+      let currentResolver: ((value: boolean | string | null | void) => void) | null = null;
+
+      function openDialog() {
+        if (!backdrop || !dialogBox) return;
+        backdrop.classList.remove("opacity-0", "pointer-events-none");
+        backdrop.classList.add("opacity-100");
+        dialogBox.classList.remove("scale-95");
+        dialogBox.classList.add("scale-100");
+      }
+
+      function closeDialog() {
+        if (!backdrop || !dialogBox) return;
+        backdrop.classList.remove("opacity-100");
+        backdrop.classList.add("opacity-0", "pointer-events-none");
+        dialogBox.classList.remove("scale-100");
+        dialogBox.classList.add("scale-95");
+        if (promptContainer) promptContainer.classList.add("hidden");
+        if (btnCancel) btnCancel.classList.remove("hidden");
+        if (btnConfirm) {
+          btnConfirm.className = "px-5 py-2 bg-[var(--heading)] text-[var(--page)] border border-[var(--heading)] hover:bg-transparent hover:text-[var(--heading)] transition-all font-bold cursor-pointer text-[0.78rem]";
+          btnConfirm.textContent = "[CONFIRM]";
+        }
+      }
+
+      if (btnCancel) {
+        btnCancel.addEventListener("click", () => {
+          closeDialog();
+          if (currentResolver) currentResolver(false);
+          currentResolver = null;
+        });
+      }
+
+      // 1. Confirm dialog
+      window.showAdminConfirm = (message: string, title = "// CONFIRM_ACTION", confirmLabel = "[CONFIRM]", isDanger = false): Promise<boolean> => {
+        return new Promise((resolve) => {
+          if (headerTag) headerTag.textContent = title;
+          if (statusBadge) statusBadge.textContent = isDanger ? "CRITICAL_PROMPT" : "AWAITING_INPUT";
+          if (bodyMsg) bodyMsg.textContent = message;
+          if (promptContainer) promptContainer.classList.add("hidden");
+          if (btnCancel) btnCancel.classList.remove("hidden");
+
+          if (btnConfirm) {
+            btnConfirm.textContent = confirmLabel;
+            if (isDanger) {
+              btnConfirm.className = "px-5 py-2 bg-red-600 text-white border border-red-600 hover:bg-transparent hover:text-red-600 transition-all font-bold cursor-pointer text-[0.78rem]";
+            } else {
+              btnConfirm.className = "px-5 py-2 bg-[var(--heading)] text-[var(--page)] border border-[var(--heading)] hover:bg-transparent hover:text-[var(--heading)] transition-all font-bold cursor-pointer text-[0.78rem]";
+            }
+            btnConfirm.onclick = () => {
+              closeDialog();
+              resolve(true);
+              currentResolver = null;
+            };
+          }
+
+          currentResolver = resolve;
+          openDialog();
+        });
+      };
+
+      // 2. Alert dialog
+      window.showAdminAlert = (message: string, title = "// SYSTEM_WARNING"): Promise<void> => {
+        return new Promise((resolve) => {
+          if (headerTag) headerTag.textContent = title;
+          if (statusBadge) statusBadge.textContent = "ATTENTION";
+          if (bodyMsg) bodyMsg.textContent = message;
+          if (promptContainer) promptContainer.classList.add("hidden");
+          if (btnCancel) btnCancel.classList.add("hidden");
+
+          if (btnConfirm) {
+            btnConfirm.textContent = "[ACKNOWLEDGE]";
+            btnConfirm.className = "px-5 py-2 bg-[var(--heading)] text-[var(--page)] border border-[var(--heading)] hover:bg-transparent hover:text-[var(--heading)] transition-all font-bold cursor-pointer text-[0.78rem]";
+            btnConfirm.onclick = () => {
+              closeDialog();
+              resolve();
+              currentResolver = null;
+            };
+          }
+
+          currentResolver = resolve;
+          openDialog();
+        });
+      };
+
+      // 3. Prompt dialog
+      window.showAdminPrompt = (message: string, defaultValue = "", title = "// INPUT_REQUIRED"): Promise<string | null> => {
+        return new Promise((resolve) => {
+          if (headerTag) headerTag.textContent = title;
+          if (statusBadge) statusBadge.textContent = "TEXT_ENTRY";
+          if (bodyMsg) bodyMsg.textContent = message;
+          if (promptContainer) promptContainer.classList.remove("hidden");
+          if (promptInput) {
+            promptInput.value = defaultValue;
+            setTimeout(() => promptInput.focus(), 50);
+          }
+          if (btnCancel) btnCancel.classList.remove("hidden");
+
+          if (btnConfirm) {
+            btnConfirm.textContent = "[SUBMIT]";
+            btnConfirm.className = "px-5 py-2 bg-[var(--heading)] text-[var(--page)] border border-[var(--heading)] hover:bg-transparent hover:text-[var(--heading)] transition-all font-bold cursor-pointer text-[0.78rem]";
+            btnConfirm.onclick = () => {
+              const val = promptInput ? promptInput.value : "";
+              closeDialog();
+              resolve(val);
+              currentResolver = null;
+            };
+          }
+
+          currentResolver = (cancelled) => {
+            resolve(cancelled ? null : (promptInput ? promptInput.value : null));
+          };
+          openDialog();
+        });
+      };
+
+      // Keyboard Esc handler
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && backdrop && !backdrop.classList.contains("opacity-0")) {
+          closeDialog();
+          if (currentResolver) currentResolver(null);
+          currentResolver = null;
+        }
+      });
+    </script>
+  </body>
+</html>

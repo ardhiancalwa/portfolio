@@ -1,0 +1,453 @@
+[
+  {
+    "slug": "cravio",
+    "title": "Cravio",
+    "description": "Full-stack café QR ordering, Midtrans QRIS/cash POS, and PAID-only KDS in Next.js and PostgreSQL with Idempotency-Key deduplication, Row-Level Security (RLS), and 367 Vitest unit & integration tests.",
+    "overview": "I architected and built Cravio as a fullstack modular monolith in Next.js 15, TypeScript, Prisma, and PostgreSQL (Neon) for pilot partner SELA Artisanal Coffee & Bake. The platform unifies table QR ordering, a deterministic 3-step preference quiz, server-authoritative checkout (Midtrans QRIS & cashier-verified cash), and real-time SSE synchronization across POS and KDS.",
+    "objective": "",
+    "problem": "Table QR ordering introduces financial and operational risks if implemented naively: double orders on poor mobile connections, guest order leakage across shared tables, unverified cash orders cluttering the kitchen queue, and inconsistent pricing between cart and checkout.",
+    "imageProblem": "/images/projects/cravio-menu.png",
+    "process": [
+      "Designed a 20+ table PostgreSQL schema in Prisma with backward-compatible migrations, Row-Level Security (RLS) lockdown, server-authoritative pricing quotes, Idempotency-Key request deduplication, and SHA-256 orderSecretTokenHash isolation per guest.",
+      "Implemented independent payment and fulfillment state machines with optimistic locking, SHA-512 timingSafeEqual Midtrans webhook verification, and a Kitchen Gate ensuring KDS only displays PAID orders.",
+      "Built a deterministic 3-step taste-matching engine (Mood → Flavor → Format) with weighted scoring, Server-Sent Events (OutboxEvent) live updates for KDS/POS/tracker, 58/80mm thermal receipt layouts, and 300 DPI table QR exports."
+    ],
+    "imageProcess": "/images/projects/cravio-pos.png",
+    "solution": "",
+    "keyFeatures": [
+      "Deployed live on Vercel (craivo-theta.vercel.app) with PostgreSQL (Neon), covering B2B landing, customer table QR menu, 3-step quiz, POS cashier, PAID-only KDS, and admin dashboard.",
+      "Verified Release Candidate RC-1 across 367 automated unit & integration tests (43 test files), 17 UAT scenarios, and 5/5 production smoke tests.",
+      "Validated 50 sequential orders and 10 concurrent checkouts without primary key or idempotency collisions, plus AES-256-GCM database backup and restore drills (14.88s RTO)."
+    ],
+    "lessonsLearned": [
+      "Modeling paymentStatus and orderStatus independently made cash-cancellation and refund accounting unambiguous without special-casing unpaid tickets in kitchen metrics.",
+      "An OutboxEvent-backed SSE stream kept serverless Next.js clients consistent across browser drops and cold starts without operating a dedicated WebSocket broker."
+    ],
+    "year": 2026,
+    "featured": true,
+    "status": "completed",
+    "statusBadge": {
+      "label": "Live Pilot",
+      "iconSrc": "/icons/project-status/live.svg"
+    },
+    "role": "Fullstack Engineer",
+    "techStack": [
+      "TypeScript",
+      "Next.js",
+      "PostgreSQL",
+      "Prisma",
+      "Tailwind CSS",
+      "Zod",
+      "Midtrans",
+      "SSE"
+    ],
+    "toolsUsed": [
+      "Vitest",
+      "Jose JWT",
+      "Git",
+      "Vercel",
+      "Neon",
+      "AES-256-GCM"
+    ],
+    "demoUrl": "https://craivo-theta.vercel.app/",
+    "sourceCodeUrl": "https://github.com/ardhiancalwa/craivo",
+    "caseStudyUrl": "/projects/cravio",
+    "image": "/images/projects/cravio-landing.png",
+    "imageAlt": "Cravio live B2B landing page and table QR ordering platform preview.",
+    "imagePosition": "center",
+    "enabled": true,
+    "imageFit": "cover"
+  },
+  {
+    "slug": "lumira-ai",
+    "title": "Lumira AI",
+    "description": "NestJS and PostgreSQL backend serving a Python MedGemma inference pipeline for breast cancer classification, with Row-Level Security (RLS) patient isolation, JWT/DTO validation, and OpenAPI contracts.",
+    "overview": "I built the backend for Lumira AI in NestJS and PostgreSQL over Supabase to serve real-time breast cancer classification and doctor-patient chat in a 2-month research sprint. The goal was to expose a Python MedGemma inference pipeline behind authenticated APIs with strict patient-data isolation.",
+    "objective": "",
+    "problem": "Our team had to review 40+ breast cancer papers to align on clinical requirements before writing production code, leaving tight execution time inside a 2-month deadline to integrate AI inference and enforce medical data privacy.",
+    "imageProblem": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778495205/WhatsApp_Image_2026-05-11_at_5.25.36_PM_1_u8ug3u.jpg",
+    "process": [
+      "Built the core API in NestJS over Supabase and PostgreSQL with JWT authentication and Row Level Security (RLS) so patient records stay isolated at the database layer.",
+      "Connected a Python inference pipeline running the MedGemma model directly to validated NestJS endpoints for real-time classification.",
+      "Added Firebase endpoints for doctor-patient chat, documented contracts in OpenAPI/Swagger, and standardized GitHub Actions CI/CD workflows so teammates could test endpoints independently."
+    ],
+    "imageProcess": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778495205/WhatsApp_Image_2026-05-11_at_5.25.36_PM_tnnzzs.jpg",
+    "solution": "",
+    "keyFeatures": [
+      "Delivered real-time MedGemma classification APIs backed by PostgreSQL schema tuning and validated NestJS boundaries within the 2-month research sprint.",
+      "Enforced database-layer patient isolation using PostgreSQL Row Level Security (RLS), JWT authentication, and strict DTO schema validation.",
+      "Enabled independent frontend and ML integration by publishing OpenAPI/Swagger contracts and standardized GitHub Actions CI/CD workflows."
+    ],
+    "lessonsLearned": [
+      "Enforcing PostgreSQL Row Level Security alongside JWT tokens isolates patient records even if an API route misses a permission check.",
+      "Locking OpenAPI/Swagger schemas before wiring the Python MedGemma pipeline prevented payload mismatches between backend and ML code during the 2-month sprint.",
+      "Validating request payloads strictly at the NestJS boundary eliminated malformed inputs early without slowing down the inference pipeline."
+    ],
+    "year": 2025,
+    "featured": true,
+    "status": "completed",
+    "statusBadge": {
+      "label": "Research Project",
+      "iconSrc": "/icons/project-status/research.svg"
+    },
+    "role": "Backend Developer",
+    "techStack": [
+      "TypeScript",
+      "NestJS",
+      "Python",
+      "PostgreSQL",
+      "Supabase",
+      "Firebase",
+      "JWT",
+      "MedGemma"
+    ],
+    "toolsUsed": [
+      "Swagger",
+      "OpenAPI",
+      "GitHub Actions",
+      "Postman",
+      "Git",
+      "CI/CD"
+    ],
+    "demoUrl": "https://lumira-breastcancer.vercel.app",
+    "sourceCodeUrl": "https://github.com/lumira-humic/Lumira-AI_BE",
+    "caseStudyUrl": "/projects/lumira-ai",
+    "image": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_600/v1778495363/Screenshot_2026-05-11_172821_odt029.png",
+    "imageAlt": "Preview of Lumira AI breast cancer diagnosis backend system.",
+    "imagePosition": "center",
+    "enabled": true,
+    "imageFit": "contain"
+  },
+  {
+    "slug": "jualin",
+    "title": "Jualin",
+    "description": "Full-stack student marketplace in Laravel, PostgreSQL, and Next.js featuring Midtrans payment webhook handling and Firebase real-time messaging.",
+    "overview": "I led the team and built Jualin as a student marketplace using Laravel and PostgreSQL on the backend, Next.js on the frontend, Midtrans for payments, and Firebase for real-time chat.",
+    "objective": "",
+    "problem": "While writing both backend and frontend code, several teammates got blocked by unclear task boundaries and integration errors across the stack.",
+    "imageProblem": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520414/WhatsApp_Image_2026-05-12_at_12.26.24_AM_kt3bgs.jpg",
+    "process": [
+      "Built core user, product, and transaction APIs in Laravel with PostgreSQL while integrating Midtrans payment callbacks.",
+      "Added real-time buyer-seller messaging with Firebase and built the client interface in Next.js.",
+      "Instituted daily progress logs and pair-debugging sessions to resolve blockers early across the team."
+    ],
+    "imageProcess": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520416/WhatsApp_Image_2026-05-12_at_12.26.25_AM_v0rate.jpg",
+    "solution": "",
+    "keyFeatures": [
+      "Shipped a working full-stack marketplace with Midtrans checkout and Firebase chat that achieved the best grade in class.",
+      "Kept feature integration on schedule across all assigned modules through daily progress tracking."
+    ],
+    "lessonsLearned": [
+      "Separating Midtrans payment webhooks from Laravel order state updates avoided race conditions during checkout testing.",
+      "Tracking daily task logs surfaced integration bugs between Next.js and Laravel endpoints before submission deadlines.",
+      "Fixing blockers together in short debugging sessions kept the entire team shipping on schedule."
+    ],
+    "year": 2025,
+    "featured": false,
+    "status": "completed",
+    "statusBadge": {
+      "label": "Academic Project",
+      "iconSrc": "/icons/project-status/academic.svg"
+    },
+    "role": "Fullstack Developer & Project Manager",
+    "techStack": [
+      "PHP",
+      "Laravel",
+      "PostgreSQL",
+      "Next.js",
+      "Firebase",
+      "Midtrans"
+    ],
+    "toolsUsed": [
+      "Postman",
+      "Git",
+      "GitHub",
+      "Firebase Console",
+      "Midtrans Dashboard",
+      "Daily Report"
+    ],
+    "demoUrl": null,
+    "sourceCodeUrl": "https://github.com/Jualin-App",
+    "caseStudyUrl": "/projects/jualin",
+    "image": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_600/v1778520236/Screenshot_2026-04-10_185602_rzplhk.png",
+    "imageAlt": "Preview of Jualin student marketplace platform.",
+    "enabled": true,
+    "imageFit": "contain",
+    "imagePosition": "center"
+  },
+  {
+    "slug": "arsipel",
+    "title": "ARSIPEL",
+    "description": "Inventory system for military asset tracking in Laravel and MySQL.",
+    "overview": "I built ARSIPEL in Laravel and MySQL so military personnel can record stored assets, track stock additions or reductions, and receive scheduled stock alerts. The goal was to replace manual stock checks with validated API flows and automated cronjob notifications.",
+    "objective": "",
+    "problem": "The main bottleneck was implementing scheduled cronjobs in production for the first time so stock additions and reductions triggered alerts without duplicate or missed runs.",
+    "imageProblem": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520872/Screenshot_2026-04-10_191832_qm9om6.png",
+    "process": [
+      "Built modular Laravel controllers and MySQL schemas covering authentication, role-based access, inventory movements, and alert triggers.",
+      "Added strict form validation and standardized API error responses documented with OpenAPI to prevent malformed stock updates.",
+      "Researched and configured production cronjobs on a Hostinger VPS so background stock-change checks execute on schedule."
+    ],
+    "imageProcess": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520795/WhatsApp_Image_2026-05-11_at_5.44.09_PM_opbj48.jpg",
+    "solution": "",
+    "keyFeatures": [
+      "Deployed and ran the system in production on a Hostinger VPS."
+    ],
+    "lessonsLearned": [
+      "Testing Laravel cronjobs against staging stock mutations before enabling them on the Hostinger VPS prevented duplicate alert runs.",
+      "Centralizing request validation and error schemas in Laravel Form Requests kept inventory stock counts consistent across endpoints.",
+      "Separating stock-movement logging from notification scheduling made background job failures easy to debug without touching inventory records."
+    ],
+    "year": 2025,
+    "featured": false,
+    "status": "completed",
+    "statusBadge": {
+      "label": "Real Project",
+      "iconSrc": "/icons/project-status/live.svg"
+    },
+    "role": "Backend Engineer",
+    "techStack": [
+      "PHP",
+      "Laravel",
+      "MySQL"
+    ],
+    "toolsUsed": [
+      "Postman",
+      "Git",
+      "VPS",
+      "Hostinger",
+      "Cronjob",
+      "OpenAPI"
+    ],
+    "sourceCodeUrl": null,
+    "caseStudyUrl": "/projects/arsipel",
+    "image": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_600/v1778520873/Screenshot_2026-04-10_193410_zjnsfs.png",
+    "imageAlt": "Preview of ARSIPEL inventory management system.",
+    "enabled": true,
+    "imageFit": "contain",
+    "imagePosition": "center"
+  },
+  {
+    "slug": "paja-barbershop",
+    "title": "Paja Barbershop",
+    "description": "Production barbershop reservation backend in Express.js and MySQL.",
+    "overview": "I built the reservation backend for Paja Barbershop in Express.js and MySQL and deployed it to DomaiNesia cPanel. The goal was to prevent overlapping appointments and give the client a stable booking system.",
+    "objective": "",
+    "problem": "As my first client project, I initially overengineered non-essential features instead of shipping the core booking flow first, which pushed the timeline past 6 months.",
+    "imageProblem": "",
+    "process": [
+      "Implemented overlap-detection scheduling logic in Express.js and MySQL to block conflicting time slots.",
+      "Refactored routes into feature-based modules and documented every endpoint in Postman collections for future maintenance.",
+      "Dropped secondary features to prioritize production deployment on DomaiNesia cPanel Linux hosting."
+    ],
+    "imageProcess": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778496475/Screenshot_2026-04-10_184436_le8vst.png",
+    "solution": "",
+    "keyFeatures": [
+      "Delivered a maintainable feature-based Express.js API backed by Postman test collections."
+    ],
+    "lessonsLearned": [
+      "Writing SQL overlap checks at booking time is simpler and safer than tracking appointment states in application memory.",
+      "Shipping the core reservation flow to cPanel first, instead of building secondary admin features up front, prevented further scope creep after month 6.",
+      "Grouping Express.js routes by feature kept schema updates isolated when client booking rules changed."
+    ],
+    "year": 2024,
+    "featured": false,
+    "status": "completed",
+    "statusBadge": {
+      "label": "Real Project",
+      "iconSrc": "/icons/project-status/live.svg"
+    },
+    "role": "Backend Engineer",
+    "techStack": [
+      "JavaScript",
+      "Node.js",
+      "Express.js",
+      "MySQL"
+    ],
+    "toolsUsed": [
+      "Postman",
+      "Git",
+      "cPanel",
+      "DomaiNesia",
+      "Linux"
+    ],
+    "sourceCodeUrl": "https://github.com/ardhiancalwa/Backend-Paja",
+    "caseStudyUrl": "/projects/paja-barbershop",
+    "image": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_600/v1778496476/Screenshot_2026-04-10_184217_fkovlx.png",
+    "imageAlt": "Preview of Paja Barbershop reservation system.",
+    "imagePosition": "center",
+    "enabled": true,
+    "imageFit": "contain"
+  },
+  {
+    "slug": "vokalearn-moodle",
+    "title": "VokaLearn Moodle",
+    "description": "Moodle-based learning platform with custom course features and production server deployment.",
+    "overview": "I handled backend configuration and server deployment for VokaLearn, a Moodle LMS backed by MariaDB and MySQL in Docker on a VPS.",
+    "objective": "",
+    "problem": "Moodle needed custom course duration metadata and custom course page backgrounds that its default configuration did not expose.",
+    "imageProblem": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778521240/Screenshot_2026-04-10_200008_soc0qc.png",
+    "process": [
+      "Configured the Moodle runtime, MariaDB/MySQL databases, and Docker-based VPS production environment.",
+      "Studied Moodle's theme and plugin hooks to add custom course duration fields and background sections without breaking core platform behavior."
+    ],
+    "imageProcess": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778521240/Screenshot_2026-04-10_200623_kqy0fl.png",
+    "solution": "",
+    "keyFeatures": [
+      "Delivered a live Moodle LMS at vokalearn-lms.web.id supporting custom course metadata and stable production hosting."
+    ],
+    "lessonsLearned": [
+      "Extending Moodle through theme and plugin configuration hooks prevents custom edits from breaking during platform updates.",
+      "Containerizing the LMS environment with Docker made MariaDB configuration and VPS deployment repeatable."
+    ],
+    "year": 2025,
+    "featured": false,
+    "status": "completed",
+    "statusBadge": {
+      "label": "Real Project",
+      "iconSrc": "/icons/project-status/live.svg"
+    },
+    "role": "Backend Developer & DevOps Engineer",
+    "techStack": [
+      "Moodle",
+      "PHP",
+      "MariaDB",
+      "MySQL"
+    ],
+    "toolsUsed": [
+      "Docker",
+      "VPS",
+      "Git",
+      "Moodle Plugin",
+      "Server Configuration",
+      "Production Deployment"
+    ],
+    "demoUrl": "https://vokalearn-lms.web.id",
+    "sourceCodeUrl": null,
+    "caseStudyUrl": "/projects/vokalearn-moodle",
+    "image": "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_600/v1778521240/Screenshot_2026-04-10_200623_kqy0fl.png",
+    "imageAlt": "Preview of VokaLearn Moodle course player interface.",
+    "enabled": true,
+    "imageFit": "contain",
+    "imagePosition": "center"
+  },
+  {
+    "slug": "smart-personalized-plant-pot",
+    "title": "Smart Personalized Plant Pot",
+    "description": "FineGrow: IoT smart plant pot with a Python Flask backend, Random Forest plant-health model (91% accuracy), and Gemini voice assistant for kids.",
+    "overview": "I built the Python Flask backend and PostgreSQL data pipeline for FineGrow, an IoT smart plant pot pairing an ESP32 WROOM-32 sensor layer and a Flutter parent-monitoring app with a Scikit-Learn Random Forest classifier, Isolation Forest anomaly detection, and Gemini voice interaction. Instead of automating watering, the system uses gamified RPG stats (Health, Mana, Stamina), OLED expressions, and spoken replies to encourage children to care for real plants.",
+    "objective": "",
+    "problem": "Children's excessive passive screen time reduces hands-on interaction with nature, while conventional smart pots automate watering instead of building empathy. We had 4 weeks alongside university coursework to gather plant telemetry data, 3D-print moisture-isolated enclosures, and build the firmware, AI models, Flask backend, and Flutter app in parallel.",
+    "imageProblem": "/images/projects/finegrow-enclosure-base.jpg",
+    "process": [
+      "Built a Python Flask REST & MQTT backend with PostgreSQL storage, processing ESP32 soil moisture, DHT22 temperature/humidity, and BH1750 lux telemetry over HiveMQ MQTT into 7 discrete plant-health classes (NORMAL, THIRSTY, SICK, GLOOMY, SQUINT, HOT, COLD) via Random Forest and neglect anomalies via Isolation Forest.",
+      "Wired a Gemini speech-to-text, dynamic state-injected LLM prompt, and text-to-speech pipeline for the INMP441 I2S microphone and 1W speaker, plus parent controls (Mic Remote On/Off, Plant Statistics, AI Activity Logs) in Flutter.",
+      "Compressed recorded audio to 16kHz WAV (capped at 5s), constrained Gemini replies to child-friendly 2-sentence prompts, and coordinated TinkerCAD 3D enclosure isolation (15.00 × 20.00 × 20.00 units) to protect the ESP32 from soil moisture."
+    ],
+    "imageProcess": "/images/projects/finegrow-system-architecture.png",
+    "solution": "",
+    "keyFeatures": [
+      "Reached 91.0% multi-class classification accuracy across 7 plant-health states on an 80/20 evaluation split with 0.05s average server inference latency.",
+      "Cut voice response round-trip latency from 8–10 seconds down to 3–5 seconds using 16kHz audio compression and concise structured system prompts.",
+      "Delivered a working 4-member prototype (AI Engineer, Software/Backend Engineer, IoT Engineer, IoT System Designer) across ESP32 firmware, Flask backend, ML models, 3D enclosure design, and Flutter app within 4 weeks."
+    ],
+    "lessonsLearned": [
+      "Adding a 1000uF decoupling capacitor across the PAM8403 audio amplifier resolved speaker voltage-drop resets that initially occurred alongside soil-sensor reads.",
+      "Separating deterministic state classification (Random Forest) from conversational generation (Gemini) made voice behavior debuggable independently of LLM prompt tuning."
+    ],
+    "year": 2026,
+    "featured": false,
+    "status": "completed",
+    "statusBadge": {
+      "label": "IoT & AI Prototype",
+      "iconSrc": "/icons/project-status/hardware.svg"
+    },
+    "role": "Backend Developer",
+    "techStack": [
+      "Python",
+      "Flask",
+      "C++",
+      "PostgreSQL",
+      "Gemini API",
+      "Scikit-Learn",
+      "MQTT",
+      "Flutter",
+      "Arduino"
+    ],
+    "toolsUsed": [
+      "TinkerCAD",
+      "HiveMQ",
+      "Arduino IDE",
+      "Postman",
+      "Git",
+      "Thonny"
+    ],
+    "sourceCodeUrl": "https://github.com/finesheet/FineGrow-Core_BE",
+    "caseStudyUrl": "/projects/smart-personalized-plant-pot",
+    "image": "/images/projects/finegrow-prototype.jpg",
+    "imageAlt": "FineGrow Smart Personalized Plant Pot ESP32 hardware prototype wiring.",
+    "imagePosition": "center",
+    "enabled": true,
+    "imageFit": "cover"
+  },
+  {
+    "slug": "luminova",
+    "title": "Luminova",
+    "description": "Three-sided career platform (Job Seekers, Companies, Career Consultants) with MBTI job matching, webinars, digital portfolios, and paid mentoring in Flutter, Firebase, and Supabase.",
+    "overview": "For Luminova, a PKM team project connecting job seekers, hiring companies, and career consultants, I built the core Flutter modules (5-tab seeker flow, 4-tab company flow, and 3-tab consultant flow) and the hybrid Firebase + Supabase integrations.",
+    "objective": "",
+    "problem": "Early-career job seekers in our PKM user group had to jump across separate tools: taking standalone personality tests without job links, maintaining static CVs elsewhere, and searching for mentors manually.",
+    "imageProblem": "",
+    "process": [
+      "Built three role-specific GetX navigation flows and dashboards across ~65 screens covering Job Seekers (MBTI test, portfolio CRUD, webinars/modules, multi-step applications), Companies (3-step job posting, applicant review), and Consultants (pricing/availability and chatrooms).",
+      "Implemented the weighted 15-item Likert MBTI assessment engine (MbtiEngine across E/I, N/S, T/F, J/P axes) paired with 16-type career copy and JobRecommendationService category/keyword matching.",
+      "Integrated Firebase Auth & App Check, Cloud Firestore, Firebase RTDB real-time chat with FCM v1 notifications, Cloud Functions (syncCompanyToJobs onUpdate trigger & Resend emails), and Supabase Edge Functions (Bank VA payment verification)."
+    ],
+    "imageProcess": "",
+    "solution": "",
+    "keyFeatures": [
+      "Shipped Android release luminova-v0.0.3.apk with our PKM team, contributing 44 commits across the multi-role Flutter flows and cloud service layer.",
+      "Delivered 16-type MBTI-to-job matching, Bank VA payment verification via Supabase Edge Functions, real-time RTDB chat with FCM v1 notifications, and Firestore company-to-job sync.",
+      "Fixed GetX navigation stream leaks and added pull-to-refresh synchronization across dashboards and job feeds."
+    ],
+    "lessonsLearned": [
+      "Denormalizing company website and industry into job documents made feed queries fast, but required the syncCompanyToJobs onUpdate Cloud Function so profile edits wouldn't leave stale listings behind.",
+      "Explicitly canceling Firestore and RTDB stream subscriptions during GetX controller disposal was essential to stop duplicate listeners from freezing nested multi-role routes."
+    ],
+    "year": 2025,
+    "featured": false,
+    "status": "completed",
+    "statusBadge": {
+      "label": "PKM Project",
+      "iconSrc": "/icons/project-status/academic.svg"
+    },
+    "role": "Mobile & Backend Developer",
+    "techStack": [
+      "Flutter",
+      "Dart",
+      "GetX",
+      "Firebase Auth",
+      "Cloud Firestore",
+      "Firebase RTDB",
+      "Cloud Functions",
+      "Supabase"
+    ],
+    "toolsUsed": [
+      "FCM v1",
+      "Resend",
+      "Firebase App Check",
+      "Flutter Quill",
+      "Git",
+      "GitHub",
+      "Android APK"
+    ],
+    "demoUrl": null,
+    "sourceCodeUrl": "https://github.com/LUMINOVA-DEV/luminova-mobile",
+    "caseStudyUrl": "/projects/luminova",
+    "image": "/images/projects/luminova-cover.png",
+    "imageAlt": "Luminova career and MBTI matching mobile application logo.",
+    "imagePosition": "center",
+    "enabled": true,
+    "imageFit": "contain"
+  }
+]

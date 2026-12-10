@@ -1,0 +1,62 @@
+[
+  {
+    "category": "Languages",
+    "items": [
+      { "name": "TypeScript" },
+      { "name": "Python" },
+      { "name": "PHP" },
+      { "name": "JavaScript" },
+      { "name": "Dart" },
+      { "name": "C++" }
+    ]
+  },
+  {
+    "category": "Backend",
+    "items": [
+      { "name": "NestJS" },
+      { "name": "Node.js" },
+      { "name": "Express.js" },
+      { "name": "Laravel" },
+      { "name": "Flask" },
+      { "name": "Zod" },
+      { "name": "Supabase" },
+      { "name": "Firebase" },
+      { "name": "REST API" },
+      { "name": "JWT & RLS" }
+    ]
+  },
+  {
+    "category": "Database",
+    "items": [
+      { "name": "PostgreSQL" },
+      { "name": "Prisma" },
+      { "name": "MySQL" },
+      { "name": "MariaDB" }
+    ]
+  },
+  {
+    "category": "QA & DevOps",
+    "items": [
+      { "name": "Vitest" },
+      { "name": "Katalon Studio" },
+      { "name": "API Testing" },
+      { "name": "Regression Testing" },
+      { "name": "Postman" },
+      { "name": "OpenAPI/Swagger" },
+      { "name": "Docker" },
+      { "name": "GitHub Actions" },
+      { "name": "CI/CD" },
+      { "name": "Git" },
+      { "name": "Linux" }
+    ]
+  },
+  {
+    "category": "Frontend & Mobile",
+    "items": [
+      { "name": "Next.js" },
+      { "name": "React" },
+      { "name": "Tailwind CSS" },
+      { "name": "Flutter" }
+    ]
+  }
+]

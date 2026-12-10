@@ -1,134 +1,24 @@
 ---
 import AboutSection from "@/components/sections/AboutSection.astro";
-import ExperienceSection from "@/components/sections/ExperienceSection.astro";
 import ContactSection from "@/components/sections/ContactSection.astro";
+import ExperienceSection from "@/components/sections/ExperienceSection.astro";
+import GitHubActivitySection from "@/components/sections/GitHubActivitySection.astro";
 import HeroSection from "@/components/sections/HeroSection.astro";
 import ProjectsSection from "@/components/sections/ProjectsSection.astro";
-import OnePageRails from "@/components/layout/OnePageRails.astro";
+import SkillsSection from "@/components/sections/SkillsSection.astro";
 import { profile } from "@/data/profile";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title={`${profile.name} | Portfolio`}
+  title={profile.name + " | " + profile.role}
   description={profile.shortBio}
-  bodyClass="onepage-body"
-  mainClass="snap-container"
-  hideFooter={true}
 >
-  <OnePageRails />
-  <section id="hero-section" class="snap-section" data-snap-section>
-    <HeroSection />
-  </section>
-  <section id="projects-section" class="snap-section" data-snap-section>
-    <ProjectsSection />
-  </section>
-  <section id="experience-section" class="snap-section" data-snap-section>
-    <ExperienceSection />
-  </section>
-  <section id="about-section" class="snap-section" data-snap-section>
-    <AboutSection />
-  </section>
-  <section id="contact-section" class="snap-section" data-snap-section>
-    <ContactSection />
-  </section>
+  <HeroSection />
+  <AboutSection />
+  <SkillsSection />
+  <ProjectsSection />
+  <ExperienceSection />
+  <GitHubActivitySection />
+  <ContactSection />
 </BaseLayout>
-
-<script is:inline>
-  (() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isDesktopOnePage = window.matchMedia("(min-width: 64rem)").matches;
-
-    const snapContainer = document.querySelector(".snap-container");
-    const snapSections = Array.from(document.querySelectorAll("[data-snap-section]"));
-    const progressEl = document.querySelector("[data-section-progress]");
-    const sectionLinks = Array.from(document.querySelectorAll("[data-section-link]"));
-
-    const setActiveSection = (index) => {
-      const total = snapSections.length || 1;
-      const progress = ((index + 1) / total) * 100;
-
-      if (progressEl) {
-        progressEl.style.setProperty("--section-progress", `${progress}%`);
-      }
-
-      sectionLinks.forEach((link, linkIndex) => {
-        if (linkIndex === index) {
-          link.setAttribute("aria-current", "true");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      });
-    };
-
-    if (sectionLinks.length) {
-      sectionLinks.forEach((link) => {
-        link.addEventListener("click", (event) => {
-          const targetSelector = link.getAttribute("href");
-          if (!targetSelector?.startsWith("#")) return;
-
-          const target = document.querySelector(targetSelector);
-          if (!target) return;
-
-          event.preventDefault();
-          target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-        });
-      });
-    }
-
-    if ("IntersectionObserver" in window && snapSections.length) {
-      const sectionObserver = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-          if (!visible) return;
-          const index = snapSections.indexOf(visible.target);
-          if (index >= 0) setActiveSection(index);
-        },
-        { root: isDesktopOnePage ? snapContainer : null, threshold: [0.45, 0.6, 0.75] },
-      );
-
-      snapSections.forEach((section) => sectionObserver.observe(section));
-      setActiveSection(0);
-    }
-  })();
-</script>
-
-<script>
-  import { initAnimations } from "@/scripts/animations";
-
-  let cleanup;
-
-  const runAnimations = async () => {
-    cleanup?.();
-    cleanup = await initAnimations();
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      void runAnimations();
-    }, { once: true });
-  } else {
-    void runAnimations();
-  }
-
-  document.addEventListener("astro:before-swap", () => {
-    cleanup?.();
-    cleanup = undefined;
-  });
-
-  document.addEventListener("astro:after-swap", () => {
-    void runAnimations();
-  });
-
-  window.addEventListener(
-    "pagehide",
-    () => {
-      cleanup?.();
-      cleanup = undefined;
-    },
-    { once: true },
-  );
-</script>

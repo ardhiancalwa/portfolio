@@ -1,18 +1,18 @@
 import type { NavItem, SectionNavItem } from "@/types";
 
 export const desktopNavItems: NavItem[] = [
-  { label: "Projects", href: "/#projects-section" },
-  { label: "Experience", href: "/#experience-section" },
-  { label: "About", href: "/#about-section" },
-  { label: "Contact", href: "/#contact-section" },
+  { label: "About", href: "/#about" },
+  { label: "Projects", href: "/projects" },
+  { label: "Experience", href: "/experience" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export const mobileNavItems: NavItem[] = [
-  { label: "Profile", href: "/#hero-section" },
-  { label: "Projects", href: "/#projects-section" },
-  { label: "Experience", href: "/#experience-section" },
-  { label: "About", href: "/#about-section" },
-  { label: "Contact", href: "/#contact-section" },
+  { label: "Profile", href: "/#home" },
+  { label: "About", href: "/#about" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export const sectionNavItems: SectionNavItem[] = [

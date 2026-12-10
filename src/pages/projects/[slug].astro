@@ -1,223 +1,108 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
-import ScrollRails from "@/components/layout/ScrollRails.astro";
-import BlendHoverLink from "@/components/ui/BlendHoverLink.astro";
 import Container from "@/components/ui/Container.astro";
+import { projects } from "@/data/projects";
 import ProjectLayout from "@/layouts/ProjectLayout.astro";
-
-export const getStaticPaths = async () => {
-  const entries = await getCollection("projects");
-  return entries.map((entry) => ({
-    params: { slug: entry.slug },
-    props: { entry },
-  }));
-};
 
 interface Props {
   entry: CollectionEntry<"projects">;
+  previous?: CollectionEntry<"projects">;
+  next?: CollectionEntry<"projects">;
 }
 
-const { entry } = Astro.props as Props;
+export const getStaticPaths = async () => {
+  const orderMap = new Map(projects.map((project, index) => [project.slug, index]));
+  const entries: CollectionEntry<"projects">[] = (await getCollection("projects")).sort(
+    (a: CollectionEntry<"projects">, b: CollectionEntry<"projects">) =>
+      (orderMap.get(a.slug) ?? Number.MAX_SAFE_INTEGER) -
+        (orderMap.get(b.slug) ?? Number.MAX_SAFE_INTEGER) ||
+      a.data.title.localeCompare(b.data.title),
+  );
+
+  return entries.map((entry, index) => ({
+    params: { slug: entry.slug },
+    props: {
+      entry,
+      previous: entries[index - 1],
+      next: entries[index + 1],
+    },
+  }));
+};
+
+const { entry, previous, next } = Astro.props as Props;
 const { Content } = await entry.render();
 const project = entry.data;
+const techStack: string[] = project.techStack;
 ---
 
-<ProjectLayout title={project.title} description={project.description} bodyClass="rails-scroll">
-  <ScrollRails />
-  <Container as="section" class="mx-auto max-w-4xl space-y-10">
-    <header class="space-y-4">
-      <p class="text-xs tracking-[0.16em] text-zinc-500 uppercase dark:text-zinc-400">Project Detail</p>
-      <h1 class="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-100">{project.title}</h1>
-      <p class="max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-        {project.description}
-      </p>
-      <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+<ProjectLayout title={project.title} description={project.description}>
+  <Container>
+    <a href="/projects" class="back-link">← back to projects</a>
+
+    <header class="project-detail-header">
+      <h1 class="project-detail-title">{project.title}</h1>
+      <p class="project-detail-meta">
         <span>{project.role}</span>
-        <span aria-hidden="true">|</span>
+        <span aria-hidden="true">·</span>
         <span>{project.year}</span>
-        {
-          project.statusLabel ? (
-            <>
-              <span aria-hidden="true">|</span>
-              <span class="inline-flex items-center gap-2 font-semibold tracking-wide uppercase">
-                {
-                  project.statusIcon ? (
-                    <img
-                      src={project.statusIcon}
-                      alt=""
-                      class="h-5 w-5 object-contain"
-                      loading="eager"
-                      decoding="async"
-                    />
-                  ) : null
-                }
-                {project.statusLabel}
-              </span>
-            </>
-          ) : null
-        }
-      </div>
-      <div class="flex flex-wrap items-center gap-4 text-sm">
-        {
-          project.repoUrl ? (
-            <BlendHoverLink
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-medium text-zinc-700 dark:text-zinc-300"
-              label="Source Code"
-            />
-          ) : (
-            <span class="text-zinc-400 dark:text-zinc-500">Source N/A</span>
-          )
-        }
-        {
-          project.liveUrl ? (
-            <BlendHoverLink
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-medium text-zinc-700 dark:text-zinc-300"
-              label="Demo"
-            />
-          ) : (
-            <span class="text-zinc-400 dark:text-zinc-500">Demo N/A</span>
-          )
-        }
-      </div>
+        <span aria-hidden="true">·</span>
+        {techStack.map((tech) => <span>[{tech}]</span>)}
+      </p>
+      <p class="project-detail-description">{project.description}</p>
+      {
+        (project.liveUrl || project.repoUrl) && (
+          <div class="project-detail-actions">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="action-link"
+              >
+                live demo ↗
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="action-link"
+              >
+                source code ↗
+              </a>
+            )}
+          </div>
+        )
+      }
     </header>
 
-    <article class="project-content border-t border-zinc-200 pt-6 dark:border-zinc-800">
+    <div class="project-content">
       <Content />
-    </article>
+    </div>
+
+    {
+      (previous || next) && (
+        <nav class="project-pagination" aria-label="Project navigation">
+          {previous ? (
+            <a href={"/projects/" + previous.slug}>
+              <span class="pagination-label">← previous project</span>
+              <span class="pagination-title">{previous.data.title}</span>
+            </a>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+          {next ? (
+            <a href={"/projects/" + next.slug}>
+              <span class="pagination-label">next project →</span>
+              <span class="pagination-title">{next.data.title}</span>
+            </a>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+        </nav>
+      )
+    }
   </Container>
 </ProjectLayout>
-
-<style>
-  .project-content :global(h2) {
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
-    font-size: 1.5rem;
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: rgb(9 9 11);
-  }
-
-  .project-content :global(h3) {
-    margin-top: 1.25rem;
-    margin-bottom: 0.5rem;
-    font-size: 1.125rem;
-    line-height: 1.4;
-    font-weight: 600;
-    color: rgb(24 24 27);
-  }
-
-  .project-content :global(p),
-  .project-content :global(li) {
-    color: rgb(63 63 70);
-    font-size: 0.95rem;
-    line-height: 1.75;
-  }
-
-  .project-content :global(ul) {
-    list-style: disc;
-    padding-left: 1.25rem;
-    margin: 0.5rem 0 0;
-  }
-
-  .project-content :global(.project-split) {
-    display: grid;
-    gap: 1.25rem;
-    margin-top: 0.5rem;
-  }
-
-  .project-content :global(.project-split-content) {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .project-content :global(.project-split-content p) {
-    margin: 0;
-  }
-
-  .project-content :global(.project-split-media img) {
-    margin-top: 0;
-    height: auto;
-    object-fit: cover;
-  }
-
-  .project-content :global(.project-chip-list),
-  .project-content :global(.project-tool-list) {
-    list-style: none;
-    padding-left: 0;
-    margin: 0.75rem 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .project-content :global(.project-chip) {
-    border: 1px solid rgb(212 212 216);
-    border-radius: 9999px;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgb(82 82 91);
-    line-height: 1.2;
-  }
-
-  .project-content :global(.project-tool-chip) {
-    border-radius: 9999px;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.2;
-    color: rgb(63 63 70);
-    background: rgb(244 244 245);
-  }
-
-  .project-content :global(img) {
-    margin-top: 1rem;
-    border: 1px solid rgb(228 228 231);
-    border-radius: 0.25rem;
-    width: 100%;
-    height: auto;
-  }
-
-  :global(.dark) .project-content :global(h2),
-  :global(.dark) .project-content :global(h3) {
-    color: rgb(244 244 245);
-  }
-
-  :global(.dark) .project-content :global(p),
-  :global(.dark) .project-content :global(li) {
-    color: rgb(212 212 216);
-  }
-
-  :global(.dark) .project-content :global(img) {
-    border-color: rgb(63 63 70);
-  }
-
-  :global(.dark) .project-content :global(.project-chip) {
-    border-color: rgb(63 63 70);
-    color: rgb(212 212 216);
-  }
-
-  :global(.dark) .project-content :global(.project-tool-chip) {
-    background: rgba(39, 39, 42, 0.72);
-    color: rgb(212 212 216);
-  }
-
-  @media (min-width: 64rem) {
-    .project-content :global(.project-split) {
-      grid-template-columns: minmax(0, 1fr) 20rem;
-      align-items: start;
-      gap: 1.5rem;
-    }
-  }
-
-</style>

@@ -1,0 +1,91 @@
+---
+interface Props {
+  text?: string;
+  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "div";
+  class?: string;
+  id?: string;
+  speed?: string;
+  delay?: string;
+  baseColor?: string;
+  shineColor?: string;
+}
+
+const {
+  text,
+  as: Tag = "span",
+  class: className = "",
+  id,
+  speed = "5s",
+  delay = "0s",
+  baseColor,
+  shineColor,
+} = Astro.props;
+
+const customStyle: Record<string, string> = {
+  "--shiny-speed": speed,
+  "--shiny-delay": delay,
+};
+
+if (baseColor) customStyle["--shiny-base-custom"] = baseColor;
+if (shineColor) customStyle["--shiny-shine-custom"] = shineColor;
+---
+
+<Tag id={id} class:list={["shiny-text", className]} style={customStyle}>
+  {text ?? <slot />}
+</Tag>
+
+<style>
+  .shiny-text {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+    background-image: linear-gradient(
+      115deg,
+      var(--shiny-base-custom, var(--shiny-base-theme)) 0%,
+      var(--shiny-base-custom, var(--shiny-base-theme)) 35%,
+      var(--shiny-shine-custom, var(--shiny-shine-theme)) 50%,
+      var(--shiny-base-custom, var(--shiny-base-theme)) 65%,
+      var(--shiny-base-custom, var(--shiny-base-theme)) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shiny-sweep var(--shiny-speed, 5s) linear infinite;
+    animation-delay: var(--shiny-delay, 0s);
+    transition: animation-duration 200ms ease;
+  }
+
+  .shiny-text:hover {
+    animation-duration: 2s;
+  }
+
+  :global(:root) .shiny-text {
+    --shiny-base-theme: #1f1f1f;
+    --shiny-shine-theme: #a1a1aa;
+  }
+
+  :global(:root.dark) .shiny-text {
+    --shiny-base-theme: #a1a1aa;
+    --shiny-shine-theme: #ffffff;
+  }
+
+  @keyframes shiny-sweep {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shiny-text {
+      animation: none !important;
+      background: none !important;
+      -webkit-text-fill-color: currentColor !important;
+    }
+  }
+</style>

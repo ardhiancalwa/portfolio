@@ -1,0 +1,242 @@
+---
+import Container from "@/components/ui/Container.astro";
+import SectionTitle from "@/components/ui/SectionTitle.astro";
+import { profile } from "@/data/profile";
+
+const githubUrl = profile.socials.find((social) => social.platform === "GitHub")?.url;
+const githubUsername = githubUrl
+  ? new URL(githubUrl).pathname.split("/").filter(Boolean)[0]
+  : undefined;
+---
+
+{
+  githubUrl && githubUsername && (
+    <section
+      id="github"
+      class="section-block"
+      aria-labelledby="github-heading"
+      data-github-activity
+      data-username={githubUsername}
+    >
+      <Container>
+        <SectionTitle
+          id="github-heading"
+          index="05"
+          eyebrow="github_activity"
+          title="GitHub activity"
+        />
+        <div class="activity-identity">
+          <p>@{githubUsername}</p>
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="text-link">
+            view profile ↗
+          </a>
+        </div>
+
+        <div class="github-calendar-wrap">
+          <div class="github-calendar-header">
+            <span class="github-calendar-total" data-github-total>
+              Loading contributions…
+            </span>
+            <div class="github-calendar-legend" aria-hidden="true">
+              <span>Less</span>
+              <div class="github-calendar-legend-cells">
+                <span class="gh-legend-cell gh-cell-0" />
+                <span class="gh-legend-cell gh-cell-1" />
+                <span class="gh-legend-cell gh-cell-2" />
+                <span class="gh-legend-cell gh-cell-3" />
+                <span class="gh-legend-cell gh-cell-4" />
+              </div>
+              <span>More</span>
+            </div>
+          </div>
+          <div class="github-calendar-scroll" data-github-graph-scroll>
+            <div class="github-calendar-svg-wrap" data-github-graph />
+          </div>
+        </div>
+
+        <p class="activity-status" data-activity-status aria-live="polite">
+          Loading recent public activity…
+        </p>
+        <ol class="activity-list" data-activity-list hidden />
+      </Container>
+    </section>
+  )
+}
+
+<script is:inline>
+  (() => {
+    const section = document.querySelector("[data-github-activity]");
+    if (!section) return;
+    const username = section.getAttribute("data-username");
+    const status = section.querySelector("[data-activity-status]");
+    const list = section.querySelector("[data-activity-list]");
+    const totalEl = section.querySelector("[data-github-total]");
+    const graphWrap = section.querySelector("[data-github-graph]");
+    const scrollWrap = section.querySelector("[data-github-graph-scroll]");
+    if (!username || !status || !list) return;
+
+    // 1. Fetch contribution calendar data
+    fetch(
+      "https://github-contributions-api.jogruber.de/v4/" + encodeURIComponent(username) + "?y=last",
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch contribution calendar");
+        return res.json();
+      })
+      .then((data) => {
+        if (!data || !Array.isArray(data.contributions) || data.contributions.length === 0) return;
+
+        if (totalEl && data.total && typeof data.total.lastYear === "number") {
+          totalEl.textContent = `${data.total.lastYear.toLocaleString()} contributions in the last year`;
+        }
+
+        const contributions = data.contributions;
+        const cellSize = 9;
+        const cellGap = 2.5;
+        const step = cellSize + cellGap;
+        const leftMargin = 22;
+        const topMargin = 16;
+
+        const firstDate = new Date(contributions[0].date + "T00:00:00");
+        const startDayOfWeek = firstDate.getDay();
+        const totalWeeks = Math.ceil((contributions.length + startDayOfWeek) / 7);
+        const svgWidth = leftMargin + totalWeeks * step;
+        const svgHeight = topMargin + 7 * step;
+
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
+        svg.setAttribute("width", String(svgWidth));
+        svg.setAttribute("height", String(svgHeight));
+        svg.setAttribute("class", "github-calendar-svg");
+
+        // Weekday labels
+        const weekdays = [
+          { name: "Mon", day: 1 },
+          { name: "Wed", day: 3 },
+          { name: "Fri", day: 5 },
+        ];
+        weekdays.forEach((w) => {
+          const text = document.createElementNS(ns, "text");
+          text.setAttribute("x", "0");
+          text.setAttribute("y", String(topMargin + w.day * step + 7.5));
+          text.setAttribute("class", "gh-day-label");
+          text.textContent = w.name;
+          svg.appendChild(text);
+        });
+
+        // Month labels & rects
+        let lastMonth = -1;
+        contributions.forEach((day, index) => {
+          const dayIndex = index + startDayOfWeek;
+          const week = Math.floor(dayIndex / 7);
+          const dow = dayIndex % 7;
+          const x = leftMargin + week * step;
+          const y = topMargin + dow * step;
+
+          // Check for month label at start of week
+          const d = new Date(day.date + "T00:00:00");
+          const month = d.getMonth();
+          if (dow === 0 && month !== lastMonth && week < totalWeeks - 1) {
+            const mText = document.createElementNS(ns, "text");
+            mText.setAttribute("x", String(x));
+            mText.setAttribute("y", "10");
+            mText.setAttribute("class", "gh-month-label");
+            mText.textContent = d.toLocaleDateString("en-US", { month: "short" });
+            svg.appendChild(mText);
+            lastMonth = month;
+          }
+
+          const rect = document.createElementNS(ns, "rect");
+          rect.setAttribute("x", String(x));
+          rect.setAttribute("y", String(y));
+          rect.setAttribute("width", String(cellSize));
+          rect.setAttribute("height", String(cellSize));
+          rect.setAttribute("class", `gh-cell gh-cell-${day.level}`);
+          rect.setAttribute("data-date", day.date);
+          rect.setAttribute("data-count", String(day.count));
+
+          const formattedDate = d.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+          const title = document.createElementNS(ns, "title");
+          title.textContent = `${day.count} contribution${day.count === 1 ? "" : "s"} on ${formattedDate}`;
+          rect.appendChild(title);
+
+          svg.appendChild(rect);
+        });
+
+        if (graphWrap) {
+          graphWrap.innerHTML = "";
+          graphWrap.appendChild(svg);
+        }
+
+        if (scrollWrap) {
+          scrollWrap.scrollLeft = scrollWrap.scrollWidth;
+        }
+      })
+      .catch(() => {
+        if (totalEl) {
+          totalEl.textContent = "Contribution graph currently unavailable.";
+        }
+      });
+
+    // 2. Fetch recent public events
+    const describe = (event) => {
+      const repository = event.repo?.name ?? "repository";
+      if (event.type === "PushEvent") return "pushed to " + repository;
+      if (event.type === "PullRequestEvent")
+        return (event.payload?.action ?? "updated") + " a pull request in " + repository;
+      if (event.type === "IssuesEvent")
+        return (event.payload?.action ?? "updated") + " an issue in " + repository;
+      if (event.type === "CreateEvent")
+        return "created " + (event.payload?.ref_type ?? "content") + " in " + repository;
+      return "updated " + repository;
+    };
+
+    fetch(
+      "https://api.github.com/users/" + encodeURIComponent(username) + "/events/public?per_page=6",
+      {
+        headers: { Accept: "application/vnd.github+json" },
+      },
+    )
+      .then((response) => {
+        if (!response.ok) throw new Error("GitHub activity is unavailable");
+        return response.json();
+      })
+      .then((events) => {
+        if (!Array.isArray(events) || events.length === 0) {
+          status.textContent = "No recent public activity is available.";
+          return;
+        }
+        const fragment = document.createDocumentFragment();
+        events.slice(0, 3).forEach((event) => {
+          const item = document.createElement("li");
+          item.className = "activity-item";
+          const date = document.createElement("time");
+          date.className = "activity-date";
+          date.dateTime = event.created_at ?? "";
+          date.textContent = event.created_at
+            ? new Intl.DateTimeFormat("en", {
+                month: "short",
+                day: "2-digit",
+                year: "numeric",
+              }).format(new Date(event.created_at))
+            : "recent";
+          const description = document.createElement("span");
+          description.textContent = describe(event);
+          item.append(date, description);
+          fragment.append(item);
+        });
+        list.append(fragment);
+        list.hidden = false;
+        status.hidden = true;
+      })
+      .catch(() => {
+        status.hidden = true;
+        list.hidden = true;
+      });
+  })();
+</script>

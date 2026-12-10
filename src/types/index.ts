@@ -33,6 +33,10 @@ export interface RailSocialLink {
 export interface Profile {
   name: string;
   role: string;
+  targetRole: string;
+  educationStatus: string;
+  expectedGraduation: string;
+  domicile: string;
   headline: string;
   shortBio: string;
   hero: {
@@ -62,14 +66,7 @@ export interface SkillItem {
 }
 
 export interface SkillCategory {
-  category:
-    | "Core Frontend"
-    | "Framework"
-    | "Styling"
-    | "Animation"
-    | "Tooling"
-    | "Design Collaboration"
-    | "Deployment";
+  category: "Languages" | "Backend" | "Database" | "QA & DevOps" | "Frontend & Mobile";
   items: SkillItem[];
 }
 
@@ -98,6 +95,7 @@ export interface Project {
   role: string;
   year: number;
   featured: boolean;
+  enabled?: boolean;
   status: ProjectStatus;
   statusBadge: ProjectStatusBadge;
   demoUrl: Nullable<string>;
@@ -106,6 +104,7 @@ export interface Project {
   image: string;
   imageAlt: string;
   imagePosition?: string;
+  imageFit?: "cover" | "contain";
 }
 
 export interface Experience {
@@ -117,6 +116,8 @@ export interface Experience {
   summary: string;
   highlights: string[];
   techStack: string[];
+  featured?: boolean;
+  enabled?: boolean;
 }
 
 export interface Article {
@@ -127,4 +128,22 @@ export interface Article {
   slug: string;
   url: string;
   featured?: boolean;
+}
+
+declare global {
+  interface Window {
+    showAdminToast?: (message: string, isError?: boolean) => void;
+    showAdminConfirm?: (
+      message: string,
+      title?: string,
+      confirmLabel?: string,
+      isDanger?: boolean,
+    ) => Promise<boolean>;
+    showAdminPrompt?: (
+      message: string,
+      defaultValue?: string,
+      title?: string,
+    ) => Promise<string | null>;
+    showAdminAlert?: (message: string, title?: string) => Promise<void>;
+  }
 }

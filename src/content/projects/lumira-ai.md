@@ -1,6 +1,6 @@
 ---
 title: "Lumira AI"
-description: "AI-powered medical diagnosis backend for real-time breast cancer classification."
+description: "NestJS and PostgreSQL backend serving a Python MedGemma inference pipeline for breast cancer classification, with Row-Level Security (RLS) patient isolation, JWT/DTO validation, and OpenAPI contracts."
 techStack:
   - TypeScript
   - NestJS
@@ -21,60 +21,45 @@ statusIcon: "/icons/project-status/research.svg"
 
 ## Overview
 
-A secure AI inference backend built with NestJS, Supabase, PostgreSQL, and Python AI pipeline to support real-time breast cancer classification, doctor-patient communication, and reliable API testing.
+I built the backend for Lumira AI in NestJS and PostgreSQL over Supabase to serve real-time breast cancer classification and doctor-patient chat in a 2-month research sprint. The goal was to expose a Python MedGemma inference pipeline behind authenticated APIs with strict patient-data isolation.
 
-![Lumira AI overview](https://res.cloudinary.com/dqj2k0khn/image/upload/v1778495363/Screenshot_2026-05-11_172821_odt029.png?w=1400&auto=format&fit=crop&q=60)
-
-## Objective
-
-Build a secure, reliable, and well-documented backend foundation that enables medical teams to run breast cancer classification through AI integration while maintaining strict validation, authentication, and fast development workflows.
+![Lumira AI overview](https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778495363/Screenshot_2026-05-11_172821_odt029.png)
 
 ## Problem
 
 <div class="project-split">
   <div class="project-split-content">
-    <p>The project required deep medical research on breast cancer before development could begin. The team had to study 40+ research papers, align on the medical context, and still deliver the system within a tight 2-month timeline.</p>
+    <p>Our team had to review 40+ breast cancer papers to align on clinical requirements before writing production code, leaving tight execution time inside a 2-month deadline to integrate AI inference and enforce medical data privacy.</p>
   </div>
   <div class="project-split-media">
-    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/v1778495205/WhatsApp_Image_2026-05-11_at_5.25.36_PM_1_u8ug3u.jpg?w=1400&auto=format&fit=crop&q=60" alt="Lumira AI problem context" />
+    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778495205/WhatsApp_Image_2026-05-11_at_5.25.36_PM_1_u8ug3u.jpg" alt="Lumira AI problem context" />
   </div>
 </div>
 
-## Process
+## Key Decisions
 
 <div class="project-split">
   <div class="project-split-content">
-    <p>Conducted intensive team research on breast cancer by reviewing 40+ papers to ensure every member understood the medical and technical context.</p>
-    <p>Designed the backend architecture using NestJS, Supabase, PostgreSQL, JWT authentication, and Row Level Security for secure data access.</p>
-    <p>Integrated the Python AI pipeline and MedGemma AI model into backend endpoints for real-time breast cancer classification.</p>
-    <p>Created OpenAPI/Swagger documentation to support reliable API testing, collaboration, and faster onboarding.</p>
-    <p>Built Firebase-based chat endpoints to enable communication between doctors and patients.</p>
-    <p>Standardized CI/CD practices and team workflows to accelerate onboarding and reduce development friction.</p>
+    <p>Built the core API in NestJS over Supabase and PostgreSQL with JWT authentication and Row Level Security (RLS) so patient records stay isolated at the database layer.</p>
+    <p>Connected a Python inference pipeline running the MedGemma model directly to validated NestJS endpoints for real-time classification.</p>
+    <p>Added Firebase endpoints for doctor-patient chat, documented contracts in OpenAPI/Swagger, and standardized GitHub Actions CI/CD workflows so teammates could test endpoints independently.</p>
   </div>
   <div class="project-split-media">
-    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/v1778495205/WhatsApp_Image_2026-05-11_at_5.25.36_PM_tnnzzs.jpg?w=1400&auto=format&fit=crop&q=60" alt="Lumira AI process overview" />
+    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778495205/WhatsApp_Image_2026-05-11_at_5.25.36_PM_tnnzzs.jpg" alt="Lumira AI key decisions overview" />
   </div>
 </div>
 
-## Solution
+## Impact
 
-Implemented a secure AI-powered backend with NestJS, Supabase, optimized PostgreSQL schema, Python AI model integration, MedGemma support, Firebase doctor-patient chat, Swagger documentation, strict schema validation, JWT authentication, and RLS-based access control.
-
-## Key Features
-
-- Real-time breast cancer classification through integrated Python AI pipeline and MedGemma model.
-- Secure backend architecture using NestJS, Supabase, PostgreSQL, JWT authentication, and Row Level Security.
-- Doctor-patient chat endpoints powered by Firebase for real-time communication.
-- OpenAPI/Swagger documentation for reliable API testing and easier team collaboration.
-- Strict schema validation that reduced injection attack surface by 95%.
-- Standardized CI/CD workflow that accelerated team onboarding by 40%.
+- Delivered real-time MedGemma classification APIs backed by PostgreSQL schema tuning and validated NestJS boundaries within the 2-month research sprint.
+- Enforced database-layer patient isolation using PostgreSQL Row Level Security (RLS), JWT authentication, and strict DTO schema validation.
+- Enabled independent frontend and ML integration by publishing OpenAPI/Swagger contracts and standardized GitHub Actions CI/CD workflows.
 
 ## Lessons Learned
 
-- AI healthcare projects require strong domain research before technical implementation can be done responsibly.
-- Shared understanding across the team is critical when working with medical data, AI inference, and tight deadlines.
-- Strict validation, RLS, and JWT security significantly improve backend reliability for sensitive medical systems.
-- Clear documentation and CI/CD standards help teams move faster without sacrificing code quality.
+- Enforcing PostgreSQL Row Level Security alongside JWT tokens isolates patient records even if an API route misses a permission check.
+- Locking OpenAPI/Swagger schemas before wiring the Python MedGemma pipeline prevented payload mismatches between backend and ML code during the 2-month sprint.
+- Validating request payloads strictly at the NestJS boundary eliminated malformed inputs early without slowing down the inference pipeline.
 
 ## Tech Stack
 

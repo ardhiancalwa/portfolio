@@ -1,6 +1,6 @@
 ---
 title: "ARSIPEL"
-description: "Inventory management system for military asset and item tracking."
+description: "Inventory system for military asset tracking in Laravel and MySQL."
 techStack:
   - PHP
   - Laravel
@@ -8,7 +8,7 @@ techStack:
 role: "Backend Engineer"
 year: 2025
 featured: true
-liveUrl: "https://api.arsipel.online/api/documentation.json"
+liveUrl: null
 repoUrl: null
 statusLabel: "Real Project"
 statusIcon: "/icons/project-status/live.svg"
@@ -16,62 +16,43 @@ statusIcon: "/icons/project-status/live.svg"
 
 ## Overview
 
-A Laravel-based inventory management system built to help military personnel manage stored items, track item additions and reductions, and receive automated notifications through scheduled cronjob execution.
+I built ARSIPEL in Laravel and MySQL so military personnel can record stored assets, track stock additions or reductions, and receive scheduled stock alerts. The goal was to replace manual stock checks with validated API flows and automated cronjob notifications.
 
-![ARSIPEL overview](https://res.cloudinary.com/dqj2k0khn/image/upload/v1778520873/Screenshot_2026-04-10_193410_zjnsfs.png?w=1400&auto=format&fit=crop&q=60)
-
-## Objective
-
-Build a reliable inventory platform that allows military users to manage item records, monitor stock movement, and maintain data integrity through secure backend logic, validation, and automated notifications.
+![ARSIPEL overview](https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520873/Screenshot_2026-04-10_193410_zjnsfs.png)
 
 ## Problem
 
 <div class="project-split">
   <div class="project-split-content">
-    <p>The main challenge was handling cronjob implementation for the first time. The system needed an automated notification feature that could detect when items were newly added or reduced, so we had to understand how to schedule background tasks properly and safely in a production environment.</p>
+    <p>The main bottleneck was implementing scheduled cronjobs in production for the first time so stock additions and reductions triggered alerts without duplicate or missed runs.</p>
   </div>
   <div class="project-split-media">
-    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/v1778520872/Screenshot_2026-04-10_191832_qm9om6.png?w=1400&auto=format&fit=crop&q=60" alt="ARSIPEL problem context" />
+    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520872/Screenshot_2026-04-10_191832_qm9om6.png" alt="ARSIPEL problem context" />
   </div>
 </div>
 
-## Process
+## Key Decisions
 
 <div class="project-split">
   <div class="project-split-content">
-    <p>Analyzed the inventory workflow for military item storage, including item registration, stock updates, and movement tracking.</p>
-    <p>Built the system fully using Laravel with MySQL as the main database.</p>
-    <p>Designed modular backend features for authentication, users, inventory data, and notification-related flows.</p>
-    <p>Implemented robust form validation and standardized error handling to keep API responses consistent.</p>
-    <p>Researched cronjob best practices together with the team to understand safe and reliable scheduled task execution.</p>
-    <p>Implemented scheduled notification logic to detect and notify when inventory items were added or reduced.</p>
-    <p>Deployed the application to a Hostinger VPS and configured the production environment for stable operation.</p>
+    <p>Built modular Laravel controllers and MySQL schemas covering authentication, role-based access, inventory movements, and alert triggers.</p>
+    <p>Added strict form validation and standardized API error responses documented with OpenAPI to prevent malformed stock updates.</p>
+    <p>Researched and configured production cronjobs on a Hostinger VPS so background stock-change checks execute on schedule.</p>
   </div>
   <div class="project-split-media">
-    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/v1778520795/WhatsApp_Image_2026-05-11_at_5.44.09_PM_opbj48.jpg?w=1400&auto=format&fit=crop&q=60" alt="ARSIPEL process overview" />
+    <img src="https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_1280/v1778520795/WhatsApp_Image_2026-05-11_at_5.44.09_PM_opbj48.jpg" alt="ARSIPEL key decisions overview" />
   </div>
 </div>
 
-## Solution
+## Impact
 
-Implemented a Laravel-based inventory system with MySQL, secure access control, structured API validation, scheduled cronjob-based notifications, and production deployment on Hostinger VPS. The team solved the cronjob challenge through shared research and by applying best practices for scheduled background tasks.
-
-## Key Features
-
-- Inventory management for military item storage and stock tracking.
-- Laravel-based backend and frontend implementation with MySQL database.
-- Automated notification feature for newly added or reduced inventory items.
-- Cronjob implementation for scheduled background task execution.
-- Robust form validation and standardized error handling across inventory flows.
-- Secure access control with authentication and role-based authorization.
-- Production deployment on Hostinger VPS.
+- Deployed and ran the system in production on a Hostinger VPS.
 
 ## Lessons Learned
 
-- Cronjobs are useful for automating recurring backend tasks, but they require careful scheduling and production configuration.
-- Researching implementation best practices together helps the team solve unfamiliar technical challenges faster.
-- Inventory systems need strong validation and data integrity because small stock errors can affect operational trust.
-- Clear module separation makes it easier to maintain complex features such as stock movement and notifications.
+- Testing Laravel cronjobs against staging stock mutations before enabling them on the Hostinger VPS prevented duplicate alert runs.
+- Centralizing request validation and error schemas in Laravel Form Requests kept inventory stock counts consistent across endpoints.
+- Separating stock-movement logging from notification scheduling made background job failures easy to debug without touching inventory records.
 
 ## Tech Stack
 

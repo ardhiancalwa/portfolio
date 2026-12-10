@@ -1,36 +1,38 @@
 ---
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
+import PixelBackground from "@/components/layout/PixelBackground.astro";
+import Preloader from "@/components/layout/Preloader.astro";
 import "../styles/global.css";
 
 interface Props {
   title?: string;
-  description?: string;
+  description?: string | undefined;
   ogImage?: string;
   noindex?: boolean;
-  bodyClass?: string;
-  mainClass?: string;
-  hideFooter?: boolean;
+  bodyClass?: string | undefined;
+  mainClass?: string | undefined;
+  hideFooter?: boolean | undefined;
+  showPreloader?: boolean | undefined;
 }
 
 const {
-  title = "Portfolio",
-  description = "Personal portfolio website.",
+  title = "Ardhian Calwa Nugraha | Software Engineer",
+  description = "Backend-focused software developer building reliable APIs and automated test suites.",
   ogImage = "https://res.cloudinary.com/dqj2k0khn/image/upload/f_auto,q_auto,w_800/v1778599179/hero-ardhian_af0uwc.png",
   noindex = false,
   bodyClass = "",
   mainClass = "",
   hideFooter = false,
+  showPreloader = false,
 } = Astro.props;
 
-const bodyClasses = bodyClass.split(" ").filter(Boolean);
-const htmlExtraClasses = bodyClasses.includes("rails-scroll") ? ["rails-scroll"] : [];
 const canonicalUrl = Astro.url.href;
 const ogImageUrl = new URL(ogImage, Astro.url).href;
 ---
 
 <!doctype html>
-<html lang="en" class:list={htmlExtraClasses}>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,101 +40,43 @@ const ogImageUrl = new URL(ogImage, Astro.url).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:locale" content="id_ID" />
-
+    <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Press+Start+2P&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Press+Start+2P&display=swap"
-      />
-    </noscript>
-    <script
-      type="module"
-      src="https://unpkg.com/@lottiefiles/lottie-player@2.0.12/dist/lottie-player.js"
-    ></script>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <script is:inline>
       (() => {
-        const storageKey = "theme";
-        const saved = localStorage.getItem(storageKey);
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const theme =
-          saved === "light" || saved === "dark" ? saved : prefersDark ? "dark" : "light";
+        const savedTheme = localStorage.getItem("portfolio-theme");
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+        const theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : systemTheme;
         document.documentElement.classList.toggle("dark", theme === "dark");
-        document.documentElement.style.colorScheme = theme;
         document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
       })();
     </script>
   </head>
   <body class={bodyClass}>
-    <div id="page-loader" class="page-loader" role="status" aria-live="polite" aria-label="Loading page">
-      <div class="page-loader-inner">
-        <lottie-player
-          src="/lottie/loading.json"
-          background="transparent"
-          speed="1"
-          style="width: 140px; height: 140px;"
-          loop
-          autoplay
-        ></lottie-player>
-      </div>
+    {showPreloader && <Preloader />}
+    <PixelBackground />
+    <div class="page-shell">
+      <a href="#main-content" class="skip-link">skip to content</a>
+      <Header />
+      <main id="main-content" class:list={["site-main", mainClass]}>
+        <slot />
+      </main>
+      {!hideFooter && <Footer />}
     </div>
-    <div class="page-background" aria-hidden="true"></div>
-    <div class="page-content">
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-zinc-950 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white dark:focus:bg-zinc-100 dark:focus:text-zinc-900"
-    >
-      Skip to main content
-    </a>
-    <Header />
-    <main id="main-content" class={mainClass}>
-      <slot />
-    </main>
-    {!hideFooter && <Footer />}
-    </div>
-    <script is:inline>
-      (() => {
-        const loader = document.getElementById("page-loader");
-        if (!loader) return;
-        let isHidden = false;
-
-        const hideLoader = () => {
-          if (isHidden) return;
-          isHidden = true;
-          loader.classList.add("is-hidden");
-          window.setTimeout(() => {
-            loader.remove();
-          }, 420);
-        };
-
-        window.addEventListener(
-          "load",
-          () => {
-            hideLoader();
-          },
-          { once: true },
-        );
-        window.setTimeout(hideLoader, 2500);
-      })();
-    </script>
   </body>
 </html>

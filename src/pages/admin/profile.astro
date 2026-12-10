@@ -1,0 +1,378 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { profile as localProfile } from "@/data/profile";
+import { getResource } from "@/lib/db";
+
+export const prerender = false;
+
+const profile = await getResource("profile", localProfile);
+---
+
+<AdminLayout title="Profile & Identity" activeSection="profile">
+  <div class="max-w-4xl space-y-6">
+    <!-- Header -->
+    <div class="border-b border-[var(--border)] pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold font-mono tracking-tight text-[var(--heading)]">
+          // PROFILE_CONFIGURATION
+        </h1>
+        <p class="text-[0.8rem] text-[var(--muted)] mt-1">
+          Identitas pribadi, biodata singkat, kontak, dan tautan sosial media yang muncul di seluruh website.
+        </p>
+      </div>
+
+      <button
+        id="btn-save-profile"
+        class="px-5 py-2 bg-transparent text-[var(--heading)] font-mono text-[0.78rem] font-bold border border-[var(--border-strong)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer"
+      >
+        [SAVE ALL CHANGES]
+      </button>
+    </div>
+
+    <!-- Main Profile Form -->
+    <form id="profile-form" class="space-y-6 font-mono text-[0.8rem]">
+      <!-- Core Personal Data -->
+      <div class="border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div class="text-[0.72rem] text-[var(--muted)] uppercase tracking-wider border-b border-[var(--border)] pb-2 font-bold">
+          [01] CORE IDENTITY
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Full Name</label>
+            <input
+              type="text"
+              id="prof-name"
+              value={profile.name}
+              class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Role / Job Title</label>
+            <input
+              type="text"
+              id="prof-role"
+              value={profile.role}
+              class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Headline (Hero Section)</label>
+          <input
+            type="text"
+            id="prof-headline"
+            value={profile.headline}
+            class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Short Bio</label>
+          <textarea
+            id="prof-shortBio"
+            rows="3"
+            class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+          >{profile.shortBio}</textarea>
+        </div>
+      </div>
+
+      <!-- About Section (Section 01 on Homepage) -->
+      <div class="border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div class="text-[0.72rem] text-[var(--muted)] uppercase tracking-wider border-b border-[var(--border)] pb-2 font-bold">
+          [02] ABOUT ME (SECTION 01)
+        </div>
+
+        <div>
+          <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">About Headline</label>
+          <input
+            type="text"
+            id="prof-about-headline"
+            value={profile.about.headline}
+            class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">About Paragraph 1</label>
+          <textarea
+            id="prof-about-p1"
+            rows="3"
+            class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+          >{profile.about.paragraphs[0] || ""}</textarea>
+        </div>
+
+        <div>
+          <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">About Paragraph 2</label>
+          <textarea
+            id="prof-about-p2"
+            rows="3"
+            class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+          >{profile.about.paragraphs[1] || ""}</textarea>
+        </div>
+      </div>
+
+      <!-- Contact & Availability -->
+      <div class="border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div class="text-[0.72rem] text-[var(--muted)] uppercase tracking-wider border-b border-[var(--border)] pb-2 font-bold">
+          [03] CONTACT & AVAILABILITY
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Email</label>
+            <input
+              type="email"
+              id="prof-email"
+              value={profile.email}
+              class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Location</label>
+            <input
+              type="text"
+              id="prof-location"
+              value={profile.location}
+              class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Availability Status</label>
+            <input
+              type="text"
+              id="prof-availability"
+              value={profile.availability}
+              class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[0.72rem] text-[var(--muted)] uppercase mb-1">Resume Download URL</label>
+            <input
+              type="text"
+              id="prof-resumeUrl"
+              value={profile.resumeUrl}
+              class="w-full px-3 py-2 bg-[var(--page)] border border-[var(--border-strong)] text-[var(--heading)] text-[0.8rem] focus:outline-none focus:border-[var(--focus)]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Social Links Manager -->
+      <div class="border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+          <div class="text-[0.72rem] text-[var(--muted)] uppercase tracking-wider font-bold">
+            [04] SOCIAL LINKS
+          </div>
+          <button
+            type="button"
+            id="btn-add-social"
+            class="px-2.5 py-1 bg-transparent border border-[var(--border-strong)] text-[0.72rem] font-bold text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer"
+          >
+            [+ ADD LINK]
+          </button>
+        </div>
+
+        <div id="socials-container" class="space-y-3">
+          <!-- Rendered by client script -->
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script is:inline id="raw-profile-data" type="application/json" set:html={JSON.stringify(profile)} />
+
+  <script>
+    interface SocialItem {
+      platform: string;
+      label: string;
+      url: string;
+    }
+
+    interface ProfileFormData {
+      name: string;
+      role: string;
+      headline: string;
+      shortBio: string;
+      about?: {
+        headline: string;
+        paragraphs: string[];
+        [key: string]: unknown;
+      };
+      email: string;
+      location: string;
+      availability: string;
+      resumeUrl: string;
+      socials: SocialItem[];
+      [key: string]: unknown;
+    }
+
+    let profileState: ProfileFormData = {
+      name: "",
+      role: "",
+      headline: "",
+      shortBio: "",
+      email: "",
+      location: "",
+      availability: "",
+      resumeUrl: "",
+      socials: [],
+    };
+
+    const rawEl = document.getElementById("raw-profile-data");
+    if (rawEl && rawEl.textContent) {
+      try {
+        profileState = JSON.parse(rawEl.textContent);
+      } catch (e) {
+        console.error("Failed to parse profile data", e);
+      }
+    }
+
+    const socialsContainer = document.getElementById("socials-container");
+    const btnAddSocial = document.getElementById("btn-add-social");
+    const btnSave = document.getElementById("btn-save-profile");
+
+    function renderSocials() {
+      if (!socialsContainer) return;
+      socialsContainer.innerHTML = "";
+
+      const socials = profileState.socials || [];
+      socials.forEach((s: SocialItem, idx: number) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-3 bg-[var(--page)] p-2.5 border border-[var(--border)]";
+        row.innerHTML = `
+          <input
+            type="text"
+            placeholder="Platform (GitHub, LinkedIn, etc)"
+            value="${s.platform || ""}"
+            data-field="platform"
+            data-idx="${idx}"
+            class="w-1/4 px-2 py-1 bg-[var(--surface)] border border-[var(--border)] text-[var(--heading)] text-[0.75rem]"
+          />
+          <input
+            type="text"
+            placeholder="Label"
+            value="${s.label || ""}"
+            data-field="label"
+            data-idx="${idx}"
+            class="w-1/4 px-2 py-1 bg-[var(--surface)] border border-[var(--border)] text-[var(--heading)] text-[0.75rem]"
+          />
+          <input
+            type="text"
+            placeholder="URL"
+            value="${s.url || ""}"
+            data-field="url"
+            data-idx="${idx}"
+            class="flex-1 px-2 py-1 bg-[var(--surface)] border border-[var(--border)] text-[var(--heading)] text-[0.75rem]"
+          />
+          <button
+            type="button"
+            data-remove="${idx}"
+            class="px-2 py-1 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900 hover:bg-red-600 hover:text-white transition-colors cursor-pointer text-[0.72rem]"
+          >
+            [X]
+          </button>
+        `;
+        socialsContainer.appendChild(row);
+      });
+
+      // Bind input events
+      socialsContainer.querySelectorAll("input").forEach((input) => {
+        input.addEventListener("input", (e) => {
+          const target = e.target as HTMLInputElement;
+          const idx = Number(target.dataset.idx);
+          const field = target.dataset.field as keyof SocialItem;
+          if (profileState.socials && profileState.socials[idx] && field) {
+            profileState.socials[idx][field] = target.value;
+          }
+        });
+      });
+
+      // Bind remove
+      socialsContainer.querySelectorAll("[data-remove]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.remove);
+          const platform = profileState.socials[idx]?.platform || "ini";
+          const confirmed = await window.showAdminConfirm?.(
+            `Hapus tautan sosial "${platform}"?`,
+            "// CONFIRM_REMOVE_LINK",
+            "[REMOVE LINK]",
+            true,
+          );
+          if (!confirmed) return;
+          profileState.socials.splice(idx, 1);
+          renderSocials();
+        });
+      });
+    }
+
+    if (btnAddSocial) {
+      btnAddSocial.addEventListener("click", () => {
+        if (!profileState.socials) profileState.socials = [];
+        profileState.socials.push({ platform: "Custom", label: "Link", url: "https://" });
+        renderSocials();
+      });
+    }
+
+    if (btnSave) {
+      btnSave.addEventListener("click", async () => {
+        const nameEl = document.getElementById("prof-name") as HTMLInputElement;
+        const roleEl = document.getElementById("prof-role") as HTMLInputElement;
+        const headlineEl = document.getElementById("prof-headline") as HTMLInputElement;
+        const shortBioEl = document.getElementById("prof-shortBio") as HTMLTextAreaElement;
+        const aboutHeadlineEl = document.getElementById("prof-about-headline") as HTMLInputElement;
+        const aboutP1El = document.getElementById("prof-about-p1") as HTMLTextAreaElement;
+        const aboutP2El = document.getElementById("prof-about-p2") as HTMLTextAreaElement;
+        const emailEl = document.getElementById("prof-email") as HTMLInputElement;
+        const locationEl = document.getElementById("prof-location") as HTMLInputElement;
+        const availabilityEl = document.getElementById("prof-availability") as HTMLInputElement;
+        const resumeUrlEl = document.getElementById("prof-resumeUrl") as HTMLInputElement;
+
+        profileState.name = nameEl.value.trim();
+        profileState.role = roleEl.value.trim();
+        profileState.headline = headlineEl.value.trim();
+        profileState.shortBio = shortBioEl.value.trim();
+
+        const aboutObj =
+          typeof profileState.about === "object" && profileState.about !== null
+            ? (profileState.about as Record<string, unknown>)
+            : {};
+        profileState.about = {
+          ...aboutObj,
+          headline: aboutHeadlineEl.value.trim(),
+          paragraphs: [aboutP1El.value.trim(), aboutP2El.value.trim()].filter(Boolean),
+        };
+
+        profileState.email = emailEl.value.trim();
+        profileState.location = locationEl.value.trim();
+        profileState.availability = availabilityEl.value.trim();
+        profileState.resumeUrl = resumeUrlEl.value.trim();
+
+        try {
+          const res = await fetch("/api/admin/data/profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(profileState),
+          });
+
+          if (res.ok) {
+            window.showAdminToast?.("Profil berhasil diperbarui dan disimpan ke disk.");
+          } else {
+            window.showAdminToast?.("Gagal menyimpan profil.", true);
+          }
+        } catch (err: unknown) {
+          window.showAdminToast?.(err instanceof Error ? err.message : "Error jaringan", true);
+        }
+      });
+    }
+
+    renderSocials();
+  </script>
+</AdminLayout>

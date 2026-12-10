@@ -1,0 +1,46 @@
+---
+import DotGridBackground from "@/components/layout/DotGridBackground.jsx";
+---
+
+<div class="dither-background" aria-hidden="true">
+  <DotGridBackground client:only="react" />
+</div>
+<div class="dither-clear-center" aria-hidden="true"></div>
+
+<style>
+  .dither-background,
+  .dither-clear-center {
+    display: none;
+    pointer-events: none;
+  }
+
+  @media (min-width: 900px) {
+    .dither-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    :global(.dither-background > astro-island) {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dither-clear-center {
+      position: absolute;
+      z-index: 0;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      display: block;
+      width: min(736px, 100%);
+      transform: translateX(-50%);
+      background: var(--page);
+    }
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+interface Props {
+  text: string;
+  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "div";
+  class?: string;
+  id?: string;
+  speed?: number;
+  duration?: number;
+  delay?: number;
+  characters?: string;
+  animateOn?: "load" | "hover" | "both";
+  sequential?: boolean;
+}
+
+const {
+  text,
+  as: Tag = "span",
+  class: className = "",
+  id,
+  speed = 35,
+  duration = 700,
+  delay = 0,
+  characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+  animateOn = "both",
+  sequential = true,
+} = Astro.props;
+---
+
+<decrypted-text
+  data-text={text}
+  data-speed={speed}
+  data-duration={duration}
+  data-delay={delay}
+  data-characters={characters}
+  data-animate-on={animateOn}
+  data-sequential={sequential ? "true" : "false"}
+>
+  <Tag id={id} class:list={[className, "decrypted-target"]}>
+    <span class="decrypted-content" aria-label={text}>{text}</span>
+  </Tag>
+</decrypted-text>
+
+<script>
+  class DecryptedTextElement extends HTMLElement {
+    private animationTimer: ReturnType<typeof setInterval> | null = null;
+    private delayTimer: ReturnType<typeof setTimeout> | null = null;
+    private isAnimating = false;
+
+    connectedCallback() {
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReducedMotion) return;
+
+      const animateOn = this.dataset.animateOn || "both";
+      const delay = parseInt(this.dataset.delay || "0", 10);
+
+      if (animateOn === "load" || animateOn === "both") {
+        if (delay > 0) {
+          this.delayTimer = setTimeout(() => this.triggerAnimation(), delay);
+        } else {
+          this.triggerAnimation();
+        }
+      }
+
+      if (animateOn === "hover" || animateOn === "both") {
+        const target = this.querySelector(".decrypted-target") || this;
+        target.addEventListener("mouseenter", () => {
+          if (!this.isAnimating) {
+            this.triggerAnimation();
+          }
+        });
+      }
+    }
+
+    disconnectedCallback() {
+      if (this.animationTimer) clearInterval(this.animationTimer);
+      if (this.delayTimer) clearTimeout(this.delayTimer);
+    }
+
+    triggerAnimation() {
+      const text = this.dataset.text || "";
+      const contentEl = this.querySelector<HTMLElement>(".decrypted-content");
+      if (!contentEl || !text) return;
+
+      if (this.animationTimer) clearInterval(this.animationTimer);
+      this.isAnimating = true;
+
+      const speed = parseInt(this.dataset.speed || "35", 10);
+      const duration = parseInt(this.dataset.duration || "700", 10);
+      const characters = this.dataset.characters || "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      const isSequential = this.dataset.sequential !== "false";
+      const len = text.length;
+
+      const startTime = performance.now();
+
+      this.animationTimer = setInterval(() => {
+        const elapsed = performance.now() - startTime;
+        const progress = Math.min(1, elapsed / duration);
+
+        let html = "";
+        let allLocked = true;
+
+        for (let i = 0; i < len; i++) {
+          const originalChar = text[i];
+
+          if (originalChar === " ") {
+            html += " ";
+            continue;
+          }
+
+          // Sequential lock threshold for position i
+          const lockThreshold = isSequential ? (i + 1) / len : 1;
+
+          if (progress >= lockThreshold) {
+            html += `<span>${originalChar}</span>`;
+          } else {
+            allLocked = false;
+            // Match letter casing of the original character for smoother visual weight
+            const isLower =
+              originalChar === originalChar.toLowerCase() &&
+              originalChar !== originalChar.toUpperCase();
+            const pool = isLower ? characters.toLowerCase() : characters;
+            const randomChar = pool[Math.floor(Math.random() * pool.length)];
+            html += `<span class="decrypted-glyph">${randomChar}</span>`;
+          }
+        }
+
+        contentEl.innerHTML = html;
+
+        if (progress >= 1 || allLocked) {
+          if (this.animationTimer) clearInterval(this.animationTimer);
+          this.animationTimer = null;
+          contentEl.textContent = text;
+          this.isAnimating = false;
+        }
+      }, speed);
+    }
+  }
+
+  if (!customElements.get("decrypted-text")) {
+    customElements.define("decrypted-text", DecryptedTextElement);
+  }
+</script>
+
+<style>
+  decrypted-text {
+    display: contents;
+  }
+  .decrypted-target {
+    cursor: default;
+    user-select: text;
+  }
+  :global(.decrypted-glyph) {
+    color: var(--faint);
+    opacity: 0.72;
+    transition: color 120ms ease-out;
+  }
+</style>

@@ -1,0 +1,537 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { experiences as localExperiences } from "@/data/experience";
+import { getResource } from "@/lib/db";
+
+export const prerender = false;
+
+const experiences = await getResource("experience", localExperiences);
+---
+
+<AdminLayout title="Experience Management" activeSection="experience">
+  <div class="space-y-6">
+    <!-- Header -->
+    <div
+      class="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-center"
+    >
+      <div>
+        <h1 class="font-mono text-xl font-bold tracking-tight text-[var(--heading)] sm:text-2xl">
+          // CAREER_EXPERIENCE
+        </h1>
+        <p class="mt-1 text-[0.8rem] text-[var(--muted)]">
+          Riwayat pekerjaan, magang, mentoring, dan kepemimpinan. Ubah status aktif/nonaktif, tandai
+          featured, atau perbarui poin pencapaian.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          id="btn-add-exp"
+          class="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-strong)] bg-transparent px-3.5 py-2 font-mono text-[0.78rem] font-bold text-[var(--heading)] transition-all hover:border-zinc-900 hover:bg-zinc-900 hover:text-white dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+        >
+          <span>[+ ADD EXPERIENCE]</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Experience List Container -->
+    <div id="experience-list-container" class="space-y-4">
+      <!-- Rendered by client script -->
+    </div>
+
+    <!-- Edit/Add Modal -->
+    <div
+      id="exp-modal"
+      class="pointer-events-none fixed inset-0 z-50 flex justify-end bg-black/60 opacity-0 transition-opacity"
+    >
+      <div
+        id="exp-modal-panel"
+        class="flex h-full w-full max-w-2xl translate-x-full transform flex-col justify-between overflow-y-auto border-l border-[var(--border-strong)] bg-[var(--page)] p-6 transition-transform duration-200"
+      >
+        <div>
+          <div class="mb-6 flex items-center justify-between border-b border-[var(--border)] pb-4">
+            <div>
+              <span class="font-mono text-[0.7rem] tracking-wider text-[var(--muted)] uppercase"
+                >// MILESTONE_EDITOR</span
+              >
+              <h2
+                id="exp-modal-title"
+                class="mt-0.5 font-mono text-lg font-bold text-[var(--heading)]"
+              >
+                EDIT EXPERIENCE
+              </h2>
+            </div>
+            <button
+              id="btn-close-exp-modal"
+              class="cursor-pointer border border-[var(--border-strong)] bg-transparent px-2.5 py-1 font-mono text-[0.75rem] font-bold text-[var(--heading)] transition-all hover:border-zinc-900 hover:bg-zinc-900 hover:text-white dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+            >
+              [ESC / CLOSE]
+            </button>
+          </div>
+
+          <form id="exp-form" class="space-y-4 font-mono text-[0.8rem]">
+            <input type="hidden" id="exp-edit-index" value="-1" />
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase"
+                  >Role / Job Title *</label
+                >
+                <input
+                  type="text"
+                  id="exp-role"
+                  required
+                  class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase"
+                  >Company / Organization *</label
+                >
+                <input
+                  type="text"
+                  id="exp-company"
+                  required
+                  class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase">Type</label>
+                <input
+                  type="text"
+                  id="exp-type"
+                  placeholder="Internship / Part-time / Full-time"
+                  class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase">Period</label
+                >
+                <input
+                  type="text"
+                  id="exp-period"
+                  placeholder="Sep 2025 - Nov 2025"
+                  class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase"
+                  >Location</label
+                >
+                <input
+                  type="text"
+                  id="exp-location"
+                  placeholder="Bandung, Indonesia"
+                  class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Toggles: Enabled & Featured -->
+            <div
+              class="flex flex-wrap items-center gap-6 border border-[var(--border)] bg-[var(--surface)] p-3"
+            >
+              <label class="inline-flex cursor-pointer items-center gap-2 select-none">
+                <input
+                  type="checkbox"
+                  id="exp-enabled"
+                  class="h-4 w-4 cursor-pointer rounded-none accent-[var(--heading)]"
+                />
+                <span class="text-[0.75rem] font-semibold text-[var(--heading)]"
+                  >STATUS: ACTIVE (Tampilkan di Portfolio)</span
+                >
+              </label>
+
+              <label class="inline-flex cursor-pointer items-center gap-2 select-none">
+                <input
+                  type="checkbox"
+                  id="exp-featured"
+                  class="h-4 w-4 cursor-pointer rounded-none accent-[var(--heading)]"
+                />
+                <span class="text-[0.75rem] font-semibold text-[var(--heading)]"
+                  >FEATURED (Tampilkan di Beranda)</span
+                >
+              </label>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase">Summary</label>
+              <textarea
+                id="exp-summary"
+                rows="2"
+                class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase">
+                Bullet Highlights (Satu baris per poin)
+              </label>
+              <textarea
+                id="exp-highlights"
+                rows="4"
+                placeholder="Bullet 1
+Bullet 2
+Bullet 3"
+                class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-[0.72rem] text-[var(--muted)] uppercase"
+                >Tech Stack (Comma-separated)</label
+              >
+              <input
+                type="text"
+                id="exp-techStack"
+                placeholder="NestJS, Supabase, PostgreSQL, Python"
+                class="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-[0.8rem] text-[var(--heading)] focus:border-[var(--focus)] focus:outline-none"
+              />
+            </div>
+          </form>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-6">
+          <button
+            type="button"
+            id="btn-cancel-exp"
+            class="cursor-pointer border border-[var(--border-strong)] bg-transparent px-4 py-2 font-mono text-[0.78rem] font-bold text-[var(--heading)] transition-all hover:border-zinc-900 hover:bg-zinc-900 hover:text-white dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+          >
+            [CANCEL]
+          </button>
+          <button
+            type="button"
+            id="btn-save-exp-modal"
+            class="cursor-pointer border border-[var(--border-strong)] bg-transparent px-5 py-2 font-mono text-[0.78rem] font-bold text-[var(--heading)] transition-all hover:border-zinc-900 hover:bg-zinc-900 hover:text-white dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+          >
+            [SAVE RECORD]
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script
+    is:inline
+    id="raw-experience-data"
+    type="application/json"
+    set:html={JSON.stringify(experiences)}
+  />
+
+  <script>
+    interface ExperienceItem {
+      role: string;
+      company: string;
+      type?: string;
+      period?: string;
+      location?: string;
+      summary?: string;
+      highlights?: string[];
+      techStack?: string[];
+      featured?: boolean;
+      enabled?: boolean;
+    }
+
+    let expState: ExperienceItem[] = [];
+    const rawEl = document.getElementById("raw-experience-data");
+    if (rawEl && rawEl.textContent) {
+      try {
+        expState = JSON.parse(rawEl.textContent);
+      } catch (e) {
+        console.error("Failed to parse experience data", e);
+      }
+    }
+
+    const container = document.getElementById("experience-list-container");
+    const modal = document.getElementById("exp-modal");
+    const modalPanel = document.getElementById("exp-modal-panel");
+    const modalTitle = document.getElementById("exp-modal-title");
+    const btnAdd = document.getElementById("btn-add-exp");
+    const btnClose = document.getElementById("btn-close-exp-modal");
+    const btnCancel = document.getElementById("btn-cancel-exp");
+    const btnSaveModal = document.getElementById("btn-save-exp-modal");
+
+    function renderList() {
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (expState.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 border border-[var(--border)] bg-[var(--surface)] text-center text-[var(--muted)] font-mono text-[0.8rem]">
+            Tidak ada riwayat pengalaman. Klik [+ ADD EXPERIENCE] untuk membuat.
+          </div>
+        `;
+        return;
+      }
+
+      expState.forEach((item, index) => {
+        const itemEl = document.createElement("div");
+        const isEnabled = item.enabled !== false;
+        const isFeatured = Boolean(item.featured);
+        itemEl.className = `border border-[var(--border)] bg-[var(--surface)] p-5 font-mono text-[0.8rem] space-y-3 ${!isEnabled ? "opacity-60" : ""}`;
+
+        const statusBadge = isEnabled
+          ? `<span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 px-2 py-0.5 text-[0.68rem] border border-emerald-300 dark:border-emerald-800 font-bold">[ACTIVE]</span>`
+          : `<span class="bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 px-2 py-0.5 text-[0.68rem] border border-zinc-300 dark:border-zinc-700 font-bold">[DISABLED]</span>`;
+
+        const featuredBadge = isFeatured
+          ? `<span class="bg-[var(--heading)] text-[var(--page)] px-2 py-0.5 text-[0.68rem] font-bold">[FEATURED]</span>`
+          : "";
+
+        const bulletsHtml = (item.highlights || [])
+          .map(
+            (h) => `<li class="text-[var(--muted)] text-[0.78rem] list-disc list-inside">${h}</li>`,
+          )
+          .join("");
+
+        const techList = (item.techStack || []).map((t) => `[${t}]`).join(" ");
+
+        itemEl.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[0.7rem] text-[var(--muted)]">[${String(index + 1).padStart(2, "0")}]</span>
+                <span class="text-base font-bold text-[var(--heading)]">${item.role}</span>
+                <span class="text-[var(--faint)]">@</span>
+                <span class="text-base font-semibold text-[var(--heading)]">${item.company}</span>
+                ${statusBadge}
+                ${featuredBadge}
+              </div>
+              <div class="text-[0.72rem] text-[var(--muted)] mt-0.5">
+                ${item.type || ""} · ${item.period || ""} · ${item.location || ""}
+              </div>
+            </div>
+            <div class="inline-flex items-center gap-1.5 self-end sm:self-start whitespace-nowrap">
+              <button
+                data-toggle-featured="${index}"
+                class="px-2 py-1 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer text-[0.72rem] font-semibold"
+                title="Tampilkan atau Sembunyikan dari Beranda"
+              >
+                ${isFeatured ? "[UNFEATURE]" : "[FEATURE]"}
+              </button>
+              <button
+                data-toggle="${index}"
+                class="px-2 py-1 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer text-[0.72rem] font-semibold"
+                title="Aktifkan atau Nonaktifkan dari Portfolio"
+              >
+                ${isEnabled ? "[DISABLE]" : "[ENABLE]"}
+              </button>
+              <button
+                data-edit="${index}"
+                class="px-2.5 py-1 bg-transparent border border-[var(--border-strong)] text-[var(--heading)] hover:bg-zinc-900 hover:text-white hover:border-zinc-900 dark:hover:bg-zinc-100 dark:hover:text-zinc-950 dark:hover:border-zinc-100 transition-all cursor-pointer text-[0.72rem] font-semibold"
+              >
+                [EDIT]
+              </button>
+              <button
+                data-delete="${index}"
+                class="px-2.5 py-1 border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white hover:border-red-600 transition-all cursor-pointer text-[0.72rem] font-semibold"
+              >
+                [DEL]
+              </button>
+            </div>
+          </div>
+
+          ${item.summary ? `<p class="text-[var(--text)] text-[0.8rem]">${item.summary}</p>` : ""}
+
+          ${bulletsHtml ? `<ul class="space-y-1 pl-1">${bulletsHtml}</ul>` : ""}
+
+          ${techList ? `<div class="pt-2 border-t border-[var(--border)] text-[0.72rem] text-[var(--muted)]">TECH: ${techList}</div>` : ""}
+        `;
+
+        container.appendChild(itemEl);
+      });
+
+      // Bind events
+      container.querySelectorAll("[data-toggle-featured]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.toggleFeatured);
+          if (expState[idx]) {
+            expState[idx].featured = !expState[idx].featured;
+            renderList();
+            await persistData();
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.toggle);
+          if (expState[idx]) {
+            const current = expState[idx].enabled !== false;
+            expState[idx].enabled = !current;
+            renderList();
+            await persistData();
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.edit);
+          openModal(idx);
+        });
+      });
+
+      container.querySelectorAll("[data-delete]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const idx = Number((e.currentTarget as HTMLElement).dataset.delete);
+          const confirmed = await window.showAdminConfirm?.(
+            `Hapus pengalaman "${expState[idx]?.role} @ ${expState[idx]?.company}"?\nTindakan ini akan menghapus data pengalaman dari file lokal.`,
+            "// CONFIRM_DELETION",
+            "[DELETE RECORD]",
+            true,
+          );
+          if (!confirmed) return;
+
+          expState.splice(idx, 1);
+          renderList();
+          await persistData();
+        });
+      });
+    }
+
+    function openModal(index = -1) {
+      if (!modal || !modalPanel) return;
+
+      const editIdx = document.getElementById("exp-edit-index") as HTMLInputElement;
+      const roleInp = document.getElementById("exp-role") as HTMLInputElement;
+      const compInp = document.getElementById("exp-company") as HTMLInputElement;
+      const typeInp = document.getElementById("exp-type") as HTMLInputElement;
+      const periodInp = document.getElementById("exp-period") as HTMLInputElement;
+      const locInp = document.getElementById("exp-location") as HTMLInputElement;
+      const enabledInp = document.getElementById("exp-enabled") as HTMLInputElement;
+      const featuredInp = document.getElementById("exp-featured") as HTMLInputElement;
+      const sumInp = document.getElementById("exp-summary") as HTMLTextAreaElement;
+      const hlInp = document.getElementById("exp-highlights") as HTMLTextAreaElement;
+      const techInp = document.getElementById("exp-techStack") as HTMLInputElement;
+
+      editIdx.value = String(index);
+
+      if (index >= 0 && expState[index]) {
+        const item = expState[index];
+        if (modalTitle) modalTitle.textContent = `EDIT // ${item.role}`;
+        roleInp.value = item.role || "";
+        compInp.value = item.company || "";
+        typeInp.value = item.type || "";
+        periodInp.value = item.period || "";
+        locInp.value = item.location || "";
+        enabledInp.checked = item.enabled !== false;
+        featuredInp.checked = Boolean(item.featured);
+        sumInp.value = item.summary || "";
+        hlInp.value = (item.highlights || []).join("\n");
+        techInp.value = (item.techStack || []).join(", ");
+      } else {
+        if (modalTitle) modalTitle.textContent = "NEW EXPERIENCE RECORD";
+        roleInp.value = "";
+        compInp.value = "";
+        typeInp.value = "Full-time";
+        periodInp.value = "";
+        locInp.value = "";
+        enabledInp.checked = true;
+        featuredInp.checked = false;
+        sumInp.value = "";
+        hlInp.value = "";
+        techInp.value = "";
+      }
+
+      modal.classList.remove("opacity-0", "pointer-events-none");
+      modalPanel.classList.remove("translate-x-full");
+    }
+
+    function closeModal() {
+      if (!modal || !modalPanel) return;
+      modalPanel.classList.add("translate-x-full");
+      setTimeout(() => {
+        modal.classList.add("opacity-0", "pointer-events-none");
+      }, 150);
+    }
+
+    async function persistData() {
+      try {
+        const res = await fetch("/api/admin/data/experience", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(expState),
+        });
+
+        if (res.ok) {
+          window.showAdminToast?.("Data pengalaman berhasil diperbarui dan disimpan.");
+        } else {
+          window.showAdminToast?.("Gagal menyimpan data ke server.", true);
+        }
+      } catch (err: unknown) {
+        window.showAdminToast?.(err instanceof Error ? err.message : "Error jaringan", true);
+      }
+    }
+
+    if (btnSaveModal) {
+      btnSaveModal.addEventListener("click", async () => {
+        const editIdx = document.getElementById("exp-edit-index") as HTMLInputElement;
+        const roleInp = document.getElementById("exp-role") as HTMLInputElement;
+        const compInp = document.getElementById("exp-company") as HTMLInputElement;
+        const typeInp = document.getElementById("exp-type") as HTMLInputElement;
+        const periodInp = document.getElementById("exp-period") as HTMLInputElement;
+        const locInp = document.getElementById("exp-location") as HTMLInputElement;
+        const enabledInp = document.getElementById("exp-enabled") as HTMLInputElement;
+        const featuredInp = document.getElementById("exp-featured") as HTMLInputElement;
+        const sumInp = document.getElementById("exp-summary") as HTMLTextAreaElement;
+        const hlInp = document.getElementById("exp-highlights") as HTMLTextAreaElement;
+        const techInp = document.getElementById("exp-techStack") as HTMLInputElement;
+
+        if (!roleInp.value.trim() || !compInp.value.trim()) {
+          await window.showAdminAlert?.(
+            "Role dan Perusahaan wajib diisi sebelum menyimpan.",
+            "// VALIDATION_ERROR",
+          );
+          return;
+        }
+
+        const idx = Number(editIdx.value);
+        const highlightsArray = hlInp.value
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const techArray = techInp.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const updated: ExperienceItem = {
+          role: roleInp.value.trim(),
+          company: compInp.value.trim(),
+          type: typeInp.value.trim(),
+          period: periodInp.value.trim(),
+          location: locInp.value.trim(),
+          featured: featuredInp.checked,
+          enabled: enabledInp.checked,
+          summary: sumInp.value.trim(),
+          highlights: highlightsArray,
+          techStack: techArray,
+        };
+
+        if (idx >= 0) {
+          expState[idx] = updated;
+        } else {
+          expState.unshift(updated);
+        }
+
+        closeModal();
+        renderList();
+        await persistData();
+      });
+    }
+
+    if (btnAdd) btnAdd.addEventListener("click", () => openModal(-1));
+    if (btnClose) btnClose.addEventListener("click", closeModal);
+    if (btnCancel) btnCancel.addEventListener("click", closeModal);
+
+    renderList();
+  </script>
+</AdminLayout>

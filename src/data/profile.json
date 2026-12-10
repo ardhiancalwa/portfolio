@@ -1,0 +1,58 @@
+{
+  "hero": {
+    "greeting": "Hello,",
+    "introName": "I'm Calwa, a Software Developer.",
+    "paragraphs": [
+      "I'm an Informatics student at Telkom University with a focus on backend engineering.",
+      "I design APIs, manage databases, secure authentication flows, integrate AI models, and deploy software for production use.",
+      "While backend is my main focus, I also work across frontend, mobile, and DevOps workflows."
+    ],
+    "resumeLabel": "Get My Resume"
+  },
+  "name": "Ardhian Calwa Nugraha",
+  "role": "Backend & Full-Stack Developer",
+  "targetRole": "Backend & Full-Stack Developer",
+  "educationStatus": "Final-year Informatics student, Telkom University",
+  "expectedGraduation": "2027",
+  "domicile": "Bandung",
+  "about": {
+    "focus": "My focus is creating maintainable software through clean architecture, reliable workflows, thoughtful testing, and clear technical documentation.",
+    "headline": "Contract-first backend engineering, backed by automated tests.",
+    "background": "I focus on building software that is easy to understand, test, and maintain combining explicit database constraints, clear API documentation, and practical product trade-offs.",
+    "highlights": ["Code Quality", "Clear Documentation", "Cross-functional Collaboration"],
+    "paragraphs": [
+      "Before writing application logic, I define the database schema, access policies, and API contracts whether setting up 20+ PostgreSQL tables with Row Level Security, publishing OpenAPI specs for frontend and ML teammates, or mapping 300+ telecom test cases against updated SRS documents.",
+      "Outside solo feature work, I focus on keeping shared repositories predictable: mentoring 20+ students across 10 backend sessions at EISD Laboratory, introducing Git PR review checklists, and coordinating Agile sprints for 40 lab members at Motion Laboratory."
+    ],
+    "workingStyle": "I work with ownership, structured problem solving, and clear communication. I’m comfortable collaborating across product, design, research, and engineering contexts, reviewing code, aligning technical decisions, and helping teams move with consistency.",
+    "currentlyLearning": "Currently deepening my skills in TestOps, DevSecOps, QA Automation, CI/CD, and backend architecture while exploring AI automation in software engineering."
+  },
+  "email": "ardhiancalwaofc@gmail.com",
+  "socials": [
+    {
+      "url": "https://github.com/ardhiancalwa",
+      "label": "GitHub",
+      "platform": "GitHub"
+    },
+    {
+      "url": "https://linkedin.com/in/ardhiancalwa",
+      "label": "LinkedIn",
+      "platform": "LinkedIn"
+    },
+    {
+      "url": "mailto:ardhiancalwaofc@gmail.com",
+      "label": "Email",
+      "platform": "Email"
+    },
+    {
+      "url": "https://www.instagram.com/ardhncalwaa",
+      "label": "Instagram",
+      "platform": "Instagram"
+    }
+  ],
+  "headline": "I design Backend & Full-Stack systems with PostgreSQL schemas, strict access rules, and automated test suites.",
+  "location": "Indonesia",
+  "shortBio": "Most recently shipped Cravio (367 Vitest tests, Next.js/PostgreSQL POS), HUMIC's NestJS + MedGemma API, and automated regression suites across 30+ telecom endpoints at PT XLSMART.",
+  "resumeUrl": "https://drive.google.com/file/d/1pjPstpmWy-TaMLcFP2PlOd_kHAgrT3jC/view?usp=sharing",
+  "availability": "Open to Backend & Full-Stack Developer roles, freelance API projects, and part-time engineering."
+}

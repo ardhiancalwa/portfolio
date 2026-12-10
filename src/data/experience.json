@@ -1,0 +1,105 @@
+[
+  {
+    "role": "QA Automation Engineer",
+    "company": "PT XLSMART Telecom Sejahtera Tbk",
+    "type": "Internship",
+    "period": "Jun 2026 - Sep 2026",
+    "location": "Jakarta, Indonesia",
+    "summary": "Validated API contracts and automated regression suites across 30+ RESTful endpoints in Katalon Studio, tracing 300+ test cases against SRS specs and intercepting 3 critical defects before production across telecom and payment integrations.",
+    "highlights": [
+      "Built 3 automated API contract and regression suites for SDP Partner SMS and Push MT modules in Katalon Studio, documenting request/response behavior across 30+ RESTful endpoints.",
+      "Performed SRS-to-legacy gap analysis and validated 300+ API and functional test cases for Loyalty Channel and XLHOME modules to preserve contract traceability.",
+      "Executed pre-release regression suites across high-traffic payment and product integrations (DCB Google, DCB Non-Google, myXL, AXISNET), catching and logging 3 critical failures before production.",
+      "Verified IT Core Charging Support System (ITCCSS) subscriber data-grouping logic and maintained evaluation logs in SharePoint."
+    ],
+    "techStack": [
+      "Katalon Studio",
+      "REST API",
+      "API Testing",
+      "Regression Testing",
+      "SharePoint",
+      "QA Documentation"
+    ],
+    "featured": true,
+    "enabled": true
+  },
+  {
+    "role": "Backend Developer",
+    "company": "HUMIC Engineering Research Center",
+    "type": "Internship",
+    "period": "Sep 2025 - Nov 2025",
+    "location": "Bandung, Indonesia",
+    "summary": "Designed and shipped the NestJS, Supabase, and PostgreSQL backend for real-time breast cancer classification in a 2-month sprint integrating Python MedGemma inference behind Row-Level Security (RLS) and OpenAPI contracts.",
+    "highlights": [
+      "Built the NestJS backend over Supabase and PostgreSQL in a 2-month research sprint, wiring a Python MedGemma inference pipeline for real-time breast cancer classification alongside Firebase-backed doctor-patient chat.",
+      "Enforced database-layer patient isolation using PostgreSQL Row Level Security (RLS), JWT authentication, and strict DTO validation at every API boundary.",
+      "Tuned PostgreSQL schemas and request validation flows so malformed payloads failed early at the NestJS layer without stalling ML inference.",
+      "Published OpenAPI/Swagger specs and configured GitHub Actions CI/CD workflows so frontend and ML teammates could test and integrate endpoints independently."
+    ],
+    "techStack": ["NestJS", "Supabase", "PostgreSQL", "Python", "JWT", "OpenAPI", "CI/CD"],
+    "featured": true,
+    "enabled": true
+  },
+  {
+    "role": "Backend Mentor",
+    "company": "EISD Laboratory",
+    "type": "Part-time",
+    "period": "Mar 2025 - Oct 2025",
+    "location": "Telkom University",
+    "summary": "Delivered a 10-session backend engineering curriculum for 20+ students and supervised final projects across 3 repositories, introducing Git workflows and PR review checklists to prevent merge conflicts and keep code reviews moving consistently.",
+    "highlights": [
+      "Designed and delivered a 10-session backend curriculum for 20+ students covering REST APIs, databases, authentication, and CI/CD, backed by starter repositories and hands-on assignments.",
+      "Supervised final projects and conducted code reviews across 3 repositories, resolving 10 priority issues.",
+      "Introduced standardized Git workflows and PR review checklists to prevent recurring merge conflicts."
+    ],
+    "techStack": ["JavaScript", "Node.js", "Express.js", "REST API", "Git", "Postman", "CI/CD"],
+    "featured": true,
+    "enabled": true
+  },
+  {
+    "role": "Product Manager",
+    "company": "SmartPath",
+    "type": "Internship",
+    "period": "Oct 2024 - Mar 2025",
+    "location": "Yogyakarta, Indonesia (Remote)",
+    "summary": "Managed bootcamp operations across Data Analytics, Office, and Finance tracks for 200+ participants, earning Best Staff twice out of 16 interns.",
+    "highlights": [
+      "Managed bootcamp operations across Data Analytics, Office, and Finance tracks for 200+ participants, designing 10+ syllabi and preparing 4 Kaggle datasets for hands-on exercises.",
+      "Built a mentor-sourcing pipeline via data scraping and LinkedIn research to onboard 20+ mentors, earning Best Staff twice (Nov 2024 & Jan 2025) out of 16 interns."
+    ],
+    "techStack": [
+      "Product Management",
+      "Product Planning",
+      "Data Analytics",
+      "Curriculum Design",
+      "Competitor Analysis",
+      "Data Scraping"
+    ],
+    "featured": false,
+    "enabled": true
+  },
+  {
+    "role": "Laboratory Research Assistant & Coordinator",
+    "company": "Motion Laboratory",
+    "type": "Leadership & Part-time",
+    "period": "Sep 2024 - Dec 2026",
+    "location": "Telkom University",
+    "summary": "Directed Agile operational workflows and resource allocation for 40 personnel (including 21 laboratory assistants) to keep research milestones on track, after building a Flutter mobile MVP, refactoring UI components, and authoring setup guides that streamlined new assistant onboarding.",
+    "highlights": [
+      "Directed Agile operational workflows and resource allocation for 40 personnel (including 21 laboratory assistants) to keep research milestones on schedule.",
+      "Built a Flutter mobile application from concept to MVP and refactored UI components for maintainability and responsiveness.",
+      "Authored technical setup guides for new assistant onboarding and designed usability testing plans with a 2-participant pilot study."
+    ],
+    "techStack": [
+      "Agile",
+      "Project Management",
+      "Team Coordination",
+      "Flutter",
+      "Dart",
+      "Documentation",
+      "Usability Testing"
+    ],
+    "featured": false,
+    "enabled": true
+  }
+]

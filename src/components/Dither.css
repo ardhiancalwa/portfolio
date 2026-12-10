@@ -1,0 +1,11 @@
+.dither-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.dither-react-surface,
+.dither-react-surface > div {
+  width: 100%;
+  height: 100%;
+}
