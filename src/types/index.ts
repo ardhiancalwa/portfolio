@@ -129,21 +129,3 @@ export interface Article {
   url: string;
   featured?: boolean;
 }
-
-declare global {
-  interface Window {
-    showAdminToast?: (message: string, isError?: boolean) => void;
-    showAdminConfirm?: (
-      message: string,
-      title?: string,
-      confirmLabel?: string,
-      isDanger?: boolean,
-    ) => Promise<boolean>;
-    showAdminPrompt?: (
-      message: string,
-      defaultValue?: string,
-      title?: string,
-    ) => Promise<string | null>;
-    showAdminAlert?: (message: string, title?: string) => Promise<void>;
-  }
-}
